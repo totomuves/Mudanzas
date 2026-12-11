@@ -4,7 +4,7 @@ import { brand } from "@/brand";
 import { hasSupabaseEnv } from "@/lib/env";
 import { getPageBanners, getPagePhotos, getRestorationData } from "@/lib/data";
 import { formatCLP } from "@/lib/format";
-import { CATEGORIES, UNITS } from "@/lib/restoration";
+import { iconOf, UNITS } from "@/lib/restoration";
 import { SetupNotice } from "@/components/SetupNotice";
 import { Icon, type IconName } from "@/components/Icon";
 import { PageBanners } from "@/components/PageBanners";
@@ -32,7 +32,7 @@ const FAQ = [
 export default async function RestauracionPage() {
   if (!hasSupabaseEnv()) return <SetupNotice />;
   // Banners y fotos se editan en /admin/paginas?pagina=restauracion
-  const [{ services, settings }, banners, photos] = await Promise.all([
+  const [{ services, settings, categories }, banners, photos] = await Promise.all([
     getRestorationData(),
     getPageBanners("restauracion"),
     getPagePhotos("restauracion"),
@@ -58,18 +58,18 @@ export default async function RestauracionPage() {
 
       <PageBanners banners={banners} placement="arriba" />
 
-      <section className="grid gap-4 md:grid-cols-2">
-        {CATEGORIES.map((c) => (
+      <section className={`grid gap-4 ${categories.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+        {categories.map((c) => (
           <Link
-            key={c.key}
-            href={`/restauracion/cotizar?tipo=${c.key}`}
+            key={c.slug}
+            href={`/restauracion/cotizar?tipo=${c.slug}`}
             className="group flex items-center gap-4 rounded-card bg-surface p-5 md:p-8"
           >
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-background">
-              <Icon name={c.icon} className="h-7 w-7" />
+              <Icon name={iconOf(c.icon)} className="h-7 w-7" />
             </span>
             <span className="flex-1">
-              <span className="block text-lg font-black">{c.label}</span>
+              <span className="block text-lg font-black">{c.name}</span>
               <span className="block text-sm text-muted">{c.hint}</span>
             </span>
             <Icon name="arrow" className="h-6 w-6 transition group-hover:translate-x-1" />
@@ -93,14 +93,14 @@ export default async function RestauracionPage() {
         </ol>
       </section>
 
-      {CATEGORIES.map((c) => {
-        const list = services.filter((s) => s.category === c.key);
+      {categories.map((c) => {
+        const list = services.filter((s) => s.category === c.slug);
         if (list.length === 0) return null;
         return (
-          <section key={c.key} className="space-y-5">
+          <section key={c.slug} className="space-y-5">
             <h2 className="flex items-center gap-2 text-2xl font-black">
-              <Icon name={c.icon} className="h-6 w-6" strokeWidth={1.8} />
-              Precios de {c.label.toLowerCase()}
+              <Icon name={iconOf(c.icon)} className="h-6 w-6" strokeWidth={1.8} />
+              {c.name}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {list.map((s) => (
@@ -116,7 +116,7 @@ export default async function RestauracionPage() {
                       <li key={inc} className="flex gap-2"><Icon name="check" className="mt-0.5 h-4 w-4 text-accent" strokeWidth={2.4} />{inc}</li>
                     ))}
                     <li className="flex gap-2 text-muted">
-                      <Icon name="clock" className="mt-0.5 h-4 w-4" strokeWidth={2} />~{Number(s.est_days).toLocaleString("es-CL")} {Number(s.est_days) === 1 ? "día" : "días"}
+                      <Icon name="clock" className="mt-0.5 h-4 w-4" strokeWidth={2} />{Number(s.est_days) < 1 ? "Menos de un día" : `~${Number(s.est_days).toLocaleString("es-CL")} ${Number(s.est_days) === 1 ? "día" : "días"}`}
                     </li>
                   </ul>
                   <Link href={`/restauracion/cotizar?trabajo=${s.slug}`} className="mt-4 rounded-full border-2 border-foreground py-2 text-center font-extrabold hover:bg-foreground hover:text-background">

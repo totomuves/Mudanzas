@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasSupabaseEnv } from "@/lib/env";
 import { requireSection } from "@/lib/admin";
+import { getAllRestorationCategories } from "@/lib/data";
 import { SetupNotice } from "@/components/SetupNotice";
 import { formatDay } from "@/lib/moving";
 import type { RestorationService, RestorationSettings } from "@/lib/restoration";
@@ -17,10 +18,11 @@ export default async function EditarRestauracionPage({ params }: PageProps<"/adm
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase, sections } = await requireSection("restauracion");
-  const [{ data: request }, { data: services }, { data: settings }] = await Promise.all([
+  const [{ data: request }, { data: services }, { data: settings }, cats] = await Promise.all([
     supabase.from("restoration_requests").select("*").eq("id", id).maybeSingle(),
     supabase.from("restoration_services").select("*").order("sort_order"),
     supabase.from("restoration_settings").select("*").eq("id", 1).maybeSingle(),
+    getAllRestorationCategories(),
   ]);
   if (!request) notFound();
 
@@ -51,6 +53,8 @@ export default async function EditarRestauracionPage({ params }: PageProps<"/adm
       )}
       <RequestForm
         services={(services ?? []) as RestorationService[]}
+        categories={cats.categories}
+        categoriesReady={!cats.missing}
         settings={settings as RestorationSettings | null}
         values={request as RequestValues}
       />

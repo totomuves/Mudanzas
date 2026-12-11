@@ -7,10 +7,12 @@ import { formatDay, isSaturday } from "@/lib/moving";
 import { Icon } from "@/components/Icon";
 import {
   buildItems,
-  CATEGORIES,
+  categoriesLabel,
   clampQty,
   computeRestorationQuote,
+  iconOf,
   UNITS,
+  type CategoryRow,
   type RestorationCategory,
   type RestorationService,
   type RestorationSettings,
@@ -34,6 +36,7 @@ const STEPS = ["Servicio", "Trabajos", "Lugar", "Fecha", "Contacto"];
 
 export function RestorationWizard({
   services,
+  categories,
   settings,
   slots,
   initialCategory,
@@ -42,6 +45,7 @@ export function RestorationWizard({
   linked,
 }: {
   services: RestorationService[];
+  categories: CategoryRow[];
   settings: RestorationSettings;
   slots: Slot[];
   initialCategory?: RestorationCategory;
@@ -50,9 +54,9 @@ export function RestorationWizard({
   linked: LinkedMove | null;
 }) {
   const [state, action, pending] = useActionState<RequestState, FormData>(createRestorationRequest, {});
-  const available = CATEGORIES.filter((c) => services.some((s) => s.category === c.key));
+  const available = categories.filter((c) => services.some((s) => s.category === c.slug));
   const [cats, setCats] = useState<RestorationCategory[]>(
-    initialCategory ? [initialCategory] : available.length === 1 ? [available[0].key] : [],
+    initialCategory ? [initialCategory] : available.length === 1 ? [available[0].slug] : [],
   );
   const [qtys, setQtys] = useState<Record<string, number>>(() => {
     const s = services.find((x) => x.slug === initialService);
@@ -81,7 +85,10 @@ export function RestorationWizard({
     return out;
   }, [services, cats, qtys]);
   const items = buildItems(services, chosen);
-  const quote = computeRestorationQuote({ items, materials: f.materials, day: f.day || null }, settings);
+  // "Ustedes ponen materiales" solo aplica a pintura y restauración
+  const materialsAllowed = cats.some((c) => c === "pintura" || c === "restauracion");
+  const materials = f.materials && materialsAllowed;
+  const quote = computeRestorationQuote({ items, materials, day: f.day || null }, settings);
 
   const toggleCat = (c: RestorationCategory) => setCats((xs) => (xs.includes(c) ? xs.filter((x) => x !== c) : [...xs, c]));
   const toggleItem = (s: RestorationService) =>
@@ -108,7 +115,7 @@ export function RestorationWizard({
   ][step];
 
   const input = "w-full rounded-xl border border-border bg-card px-4 py-3";
-  const hidden = { ...f, qtys: JSON.stringify(chosen), moving_booking_id: linked?.id ?? "" };
+  const hidden = { ...f, materials, qtys: JSON.stringify(chosen), moving_booking_id: linked?.id ?? "" };
 
   return (
     <form action={action} className="mx-auto max-w-2xl space-y-6 pb-24">
@@ -117,7 +124,7 @@ export function RestorationWizard({
       ))}
 
       <div>
-        <h1 className="text-3xl font-black">Cotiza tu restauración</h1>
+        <h1 className="text-3xl font-black">Cotiza tu trabajo</h1>
         {linked && (
           <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-accent">
             <Icon name="truck" className="h-4 w-4" strokeWidth={2.2} />Se une a tu mudanza del {linked.label.toLowerCase()}
@@ -141,20 +148,20 @@ export function RestorationWizard({
       {step === 0 && (
         <section className="space-y-4">
           <h2 className="text-xl font-extrabold">¿Qué necesitas?</h2>
-          <p className="-mt-2 text-sm text-muted">Puedes elegir uno o ambos.</p>
+          <p className="-mt-2 text-sm text-muted">Puedes elegir uno o varios.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {available.map((c) => {
-              const on = cats.includes(c.key);
+              const on = cats.includes(c.slug);
               return (
                 <button
-                  key={c.key}
+                  key={c.slug}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => toggleCat(c.key)}
+                  onClick={() => toggleCat(c.slug)}
                   className={`relative rounded-card border-2 p-4 text-left ${on ? "border-foreground bg-surface" : "border-border bg-background"}`}
                 >
-                  <Icon name={c.icon} className="h-7 w-7" strokeWidth={1.6} />
-                  <span className="mt-1 block font-extrabold">{c.label}</span>
+                  <Icon name={iconOf(c.icon)} className="h-7 w-7" strokeWidth={1.6} />
+                  <span className="mt-1 block font-extrabold">{c.name}</span>
                   <span className="block text-sm text-muted">{c.hint}</span>
                   <span className={`absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border-2 ${on ? "border-foreground bg-foreground text-background" : "border-border"}`}>
                     {on && <Icon name="check" className="h-4 w-4" strokeWidth={3} />}
@@ -177,13 +184,13 @@ export function RestorationWizard({
 
       {step === 1 && (
         <section className="space-y-6">
-          {CATEGORIES.filter((c) => cats.includes(c.key)).map((c) => (
-            <div key={c.key} className="space-y-3">
+          {available.filter((c) => cats.includes(c.slug)).map((c) => (
+            <div key={c.slug} className="space-y-3">
               <h2 className="flex items-center gap-2 text-xl font-extrabold">
-                <Icon name={c.icon} className="h-5 w-5" strokeWidth={2} />{c.label}
+                <Icon name={iconOf(c.icon)} className="h-5 w-5" strokeWidth={2} />{c.name}
               </h2>
               <ul className="space-y-2">
-                {services.filter((s) => s.category === c.key).map((s) => {
+                {services.filter((s) => s.category === c.slug).map((s) => {
                   const on = qtys[s.slug] !== undefined;
                   const step10 = s.unit === "m2" ? 5 : 1;
                   return (
@@ -248,7 +255,7 @@ export function RestorationWizard({
               <input type="number" min={1} max={40} className={input} value={f.floor} onChange={(e) => set("floor", Math.max(1, Math.min(40, Number(e.target.value) || 1)))} />
             </label>
           </div>
-          {settings.materials_pct > 0 && (
+          {settings.materials_pct > 0 && materialsAllowed && (
             <label className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
               <input type="checkbox" className="mt-1" checked={f.materials} onChange={(e) => set("materials", e.target.checked)} />
               <span>
@@ -260,7 +267,7 @@ export function RestorationWizard({
           <textarea
             className={input}
             rows={3}
-            placeholder="Cuéntanos más: colores, estado de los muebles, humedad, horarios del edificio…"
+            placeholder="Cuéntanos más: colores, estado de los muebles, tamaño del TV, horarios del edificio…"
             value={f.notes}
             onChange={(e) => set("notes", e.target.value)}
           />
@@ -333,8 +340,8 @@ export function RestorationWizard({
 
           <div className="rounded-2xl border border-border bg-card p-4 text-sm">
             <p className="flex items-center gap-2 font-extrabold">
-              <Icon name={cats.length > 1 ? "brush" : (CATEGORIES.find((c) => c.key === cats[0])?.icon ?? "brush")} className="h-5 w-5" />
-              {CATEGORIES.filter((c) => cats.includes(c.key)).map((c) => c.label).join(" y ")}
+              <Icon name={cats.length > 1 ? "tools" : iconOf(categories.find((c) => c.slug === cats[0])?.icon ?? "tools")} className="h-5 w-5" />
+              {categoriesLabel(available.filter((c) => cats.includes(c.slug)).map((c) => c.slug), categories)}
             </p>
             <p className="text-muted first-letter:uppercase">
               {formatDay(f.day)} · {f.slot_time} hrs

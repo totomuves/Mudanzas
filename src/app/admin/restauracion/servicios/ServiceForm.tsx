@@ -1,13 +1,23 @@
 "use client";
 
 import { useActionState } from "react";
-import { CATEGORIES, UNITS, type RestorationService } from "@/lib/restoration";
+import { UNITS, type CategoryRow, type RestorationService } from "@/lib/restoration";
 import { saveRestorationService, type ServiceState } from "./actions";
 
 const input = "w-full rounded-xl border border-border bg-background px-3 py-2";
 
-/** Crear o editar un trabajo de pintura o restauración (lo que aparece en "Precios"). */
-export function ServiceForm({ service, onDone }: { service?: RestorationService; onDone?: () => void }) {
+/** Crear o editar un trabajo (pintura, restauración, instalación…) (lo que aparece en "Precios"). */
+export function ServiceForm({
+  service,
+  categories,
+  defaultCategory,
+  onDone,
+}: {
+  service?: RestorationService;
+  categories: CategoryRow[];
+  defaultCategory?: string;
+  onDone?: () => void;
+}) {
   const [state, action, pending] = useActionState<ServiceState, FormData>(async (prev, fd) => {
     const res = await saveRestorationService(prev, fd);
     if (res.ok) onDone?.();
@@ -22,8 +32,8 @@ export function ServiceForm({ service, onDone }: { service?: RestorationService;
         <div className="grid grid-cols-2 gap-3">
           <label className="block space-y-1 text-sm font-bold">
             Tipo
-            <select name="category" defaultValue={service?.category ?? "pintura"} className={`${input} font-normal`}>
-              {CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+            <select name="category" defaultValue={service?.category ?? defaultCategory ?? categories[0]?.slug} className={`${input} font-normal`}>
+              {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}{c.active ? "" : " (oculto)"}</option>)}
             </select>
           </label>
           <label className="block space-y-1 text-sm font-bold">

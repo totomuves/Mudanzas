@@ -8,10 +8,11 @@ import { BOOKING_STATUS } from "@/lib/moving";
 import { Icon } from "@/components/Icon";
 import {
   buildItems,
-  CATEGORIES,
   clampQty,
   computeRestorationQuote,
+  iconOf,
   UNITS,
+  type CategoryRow,
   type RestorationItem,
   type RestorationService,
   type RestorationSettings,
@@ -50,10 +51,15 @@ function Label({ text, children }: { text: string; children: React.ReactNode }) 
 export function RequestForm({
   values,
   services,
+  categories,
+  categoriesReady = false,
   settings,
 }: {
   values: RequestValues;
   services: RestorationService[];
+  categories: CategoryRow[];
+  /** true si ya existe la tabla de tipos (migración 20261211120000) */
+  categoriesReady?: boolean;
   settings: RestorationSettings | null;
 }) {
   const [state, action, pending] = useActionState<AdminRequestState, FormData>(saveAdminRestoration, {});
@@ -76,6 +82,7 @@ export function RequestForm({
     <form action={action} className="space-y-6">
       {v.id && <input type="hidden" name="id" value={v.id} />}
       <input type="hidden" name="qtys" value={JSON.stringify(qtys)} />
+      {categoriesReady && <input type="hidden" name="has_categories" value="1" />}
       <datalist id="comunas">
         {COMUNAS.map((c) => <option key={c} value={c} />)}
       </datalist>
@@ -108,11 +115,11 @@ export function RequestForm({
       <section className="space-y-4 rounded-2xl border border-border bg-card p-4 md:p-6">
         <h2 className="text-lg font-black">Trabajos</h2>
         <div className="grid gap-6 md:grid-cols-2">
-          {CATEGORIES.map((c) => (
-            <div key={c.key} className="space-y-2">
-              <p className="flex items-center gap-1.5 font-extrabold"><Icon name={c.icon} className="h-4 w-4" />{c.label}</p>
+          {categories.map((c) => (
+            <div key={c.slug} className="space-y-2">
+              <p className="flex items-center gap-1.5 font-extrabold"><Icon name={iconOf(c.icon)} className="h-4 w-4" />{c.name}{c.active ? "" : " (oculto)"}</p>
               <ul className="space-y-2">
-                {services.filter((s) => s.category === c.key).map((s) => {
+                {services.filter((s) => s.category === c.slug).map((s) => {
                   const on = qtys[s.slug] !== undefined;
                   return (
                     <li key={s.slug} className="flex items-center gap-3 rounded-xl border border-border bg-background px-3 py-2 text-sm">

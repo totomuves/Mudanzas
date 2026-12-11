@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { requireSection } from "@/lib/admin";
 
+const FALTA_TIPOS = "Para usar tipos nuevos o cobro por hora falta correr la migración 20261211120000_tipos_servicio_hogar.sql en Supabase.";
+
 export type ServiceState = { ok?: string; error?: string };
 
-const UNITS = ["m2", "unidad", "ambiente", "trabajo"];
-const CATS = ["pintura", "restauracion"];
+const UNITS = ["m2", "unidad", "ambiente", "hora", "trabajo"];
 
 function refresh() {
   revalidatePath("/admin/restauracion/servicios");
@@ -41,7 +42,7 @@ export async function saveRestorationService(_prev: ServiceState, f: FormData): 
   const est_days = Number(String(f.get("est_days") ?? "").replace(",", "."));
 
   if (name.length < 2) return { error: "Escribe el nombre del trabajo." };
-  if (!CATS.includes(category)) return { error: "Elige si es pintura o restauración." };
+  if (!/^[a-z0-9-]{2,40}$/.test(category)) return { error: "Elige el tipo de servicio." };
   if (!UNITS.includes(unit)) return { error: "Elige cómo se cobra." };
   if (!Number.isFinite(unit_price) || unit_price < 0) return { error: "Escribe el precio." };
   if (!Number.isFinite(min_qty) || min_qty < 1 || min_qty > 1000) return { error: "El mínimo debe ser entre 1 y 1.000." };
@@ -61,7 +62,7 @@ export async function saveRestorationService(_prev: ServiceState, f: FormData): 
 
   if (slug) {
     const { error } = await supabase.from("restoration_services").update(row).eq("slug", slug);
-    if (error) return { error: "No se pudo guardar. Intenta de nuevo." };
+    if (error) return { error: error.code === "23514" ? FALTA_TIPOS : "No se pudo guardar. Intenta de nuevo." };
     refresh();
     return { ok: "Cambios guardados." };
   }
@@ -75,7 +76,7 @@ export async function saveRestorationService(_prev: ServiceState, f: FormData): 
   const sort_order = Math.max(-1, ...(all ?? []).map((s) => s.sort_order)) + 1;
 
   const { error } = await supabase.from("restoration_services").insert({ ...row, slug: newSlug, sort_order });
-  if (error) return { error: "No se pudo crear el trabajo. Intenta de nuevo." };
+  if (error) return { error: error.code === "23514" ? FALTA_TIPOS : "No se pudo crear el trabajo. Intenta de nuevo." };
   refresh();
   return { ok: "Trabajo creado." };
 }

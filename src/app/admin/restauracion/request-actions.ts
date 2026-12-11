@@ -34,6 +34,7 @@ export async function saveAdminRestoration(_prev: AdminRequestState, f: FormData
     day: str("day", 10),
     slot_time: str("slot_time", 5),
     items,
+    ...(f.get("has_categories") === "1" ? { categories: Array.from(new Set(items.map((i) => i.category))) } : {}),
     wants_painting: items.some((i) => i.category === "pintura"),
     wants_restoration: items.some((i) => i.category === "restauracion"),
     materials: f.get("materials") === "on",

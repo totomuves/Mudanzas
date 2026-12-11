@@ -15,7 +15,7 @@ function isoDay(d: Date) {
 export default async function CotizarRestauracionPage({ searchParams }: PageProps<"/restauracion/cotizar">) {
   if (!hasSupabaseEnv()) return <SetupNotice />;
   const sp = await searchParams;
-  const { services, settings } = await getRestorationData();
+  const { services, settings, categories } = await getRestorationData();
   if (!settings || services.length === 0) {
     return <p className="text-center text-muted">Aún no hay trabajos de restauración configurados.</p>;
   }
@@ -48,12 +48,13 @@ export default async function CotizarRestauracionPage({ searchParams }: PageProp
     }
   }
 
-  const tipo = sp.tipo === "pintura" || sp.tipo === "restauracion" ? sp.tipo : undefined;
+  const tipo = categories.find((c) => c.slug === sp.tipo)?.slug;
   const trabajo = typeof sp.trabajo === "string" ? services.find((s) => s.slug === sp.trabajo) : undefined;
 
   return (
     <RestorationWizard
       services={services}
+      categories={categories}
       settings={settings}
       slots={(data ?? []) as Slot[]}
       initialCategory={trabajo?.category ?? tipo}

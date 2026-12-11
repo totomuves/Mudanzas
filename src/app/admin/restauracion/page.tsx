@@ -4,7 +4,8 @@ import { hasSupabaseEnv } from "@/lib/env";
 import { requireSection } from "@/lib/admin";
 import { formatCLP } from "@/lib/format";
 import { BOOKING_STATUS, formatDay } from "@/lib/moving";
-import { categoryIcon, UNITS, wantsLabel, type RestorationItem } from "@/lib/restoration";
+import { categoriesLabel, categoryIcon, requestCategories, UNITS, type RestorationItem } from "@/lib/restoration";
+import { getAllRestorationCategories } from "@/lib/data";
 import { SetupNotice } from "@/components/SetupNotice";
 import { Icon } from "@/components/Icon";
 import { setRestorationStatus } from "./actions";
@@ -19,6 +20,7 @@ export type RestorationRow = {
   status: string;
   wants_painting: boolean;
   wants_restoration: boolean;
+  categories?: string[];
   items: RestorationItem[];
   materials: boolean;
   address: string;
@@ -44,7 +46,7 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
 
   let q = supabase.from("restoration_requests").select("*").order("day").order("slot_time").limit(300);
   if (!showPast) q = q.gte("day", today);
-  const { data, error } = await q;
+  const [{ data, error }, { categories }] = await Promise.all([q, getAllRestorationCategories()]);
   const rows = (data ?? []) as RestorationRow[];
   const canMoves = sections.includes("mudanzas");
 
@@ -84,7 +86,7 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
                       {formatDay(r.day)} · {r.slot_time} hrs
                     </p>
                     <p className="flex items-center gap-1.5 text-sm">
-                      <Icon name="brush" className="h-4 w-4" /> {wantsLabel(r.wants_painting, r.wants_restoration)} · <b>{formatCLP(r.estimated_price)}</b>
+                      <Icon name="tools" className="h-4 w-4" /> {categoriesLabel(requestCategories(r), categories)} · <b>{formatCLP(r.estimated_price)}</b>
                     </p>
                   </div>
                   <form action={setRestorationStatus} className="flex items-center gap-2">
@@ -100,7 +102,7 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
                 <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-bold">
                   {r.items.map((i) => (
                     <li key={i.slug} className="flex items-center gap-1 rounded-full bg-surface px-2.5 py-1">
-                      <Icon name={categoryIcon(i.category)} className="h-3.5 w-3.5" />
+                      <Icon name={categoryIcon(i.category, categories)} className="h-3.5 w-3.5" />
                       {i.name}{i.unit !== "trabajo" ? ` · ${i.qty.toLocaleString("es-CL")} ${UNITS[i.unit].short}` : ""}
                     </li>
                   ))}

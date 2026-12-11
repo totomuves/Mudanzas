@@ -5,6 +5,7 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin/restauracion", label: "Agenda", icon: "calendar" },
   { href: "/admin/restauracion/nueva", label: "Nuevo trabajo", icon: "note" },
   { href: "/admin/restauracion/servicios", label: "Servicios y precios", icon: "calculator" },
+  { href: "/admin/restauracion/tipos", label: "Tipos de servicio", icon: "grid" },
   { href: "/admin/restauracion/ajustes", label: "Horarios y recargos", icon: "clock" },
   { href: "/admin/paginas?pagina=restauracion", label: "Banners y fotos", icon: "image" },
 ];
