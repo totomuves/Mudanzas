@@ -9,10 +9,13 @@ const FALTA_MIGRACION =
 /** Errores que aparecen si todavía no se corren las migraciones de banners */
 const sinMigracion = (code?: string) => code === "23514" || code === "23502" || code === "42703" || code === "PGRST204";
 
+const faltaMigracion = (page: BannerPage) =>
+  page === "restauracion" ? "Falta correr en Supabase la migración 20261211100000_restauracion.sql." : FALTA_MIGRACION;
+
 export type BannerState = { ok?: string; error?: string };
 
 const STYLES: BannerStyle[] = ["aurora", "laguna", "pastel", "plano", "suave", "marca", "oscuro"];
-const PAGES: BannerPage[] = ["portada", "mudanzas", "conocenos"];
+const PAGES: BannerPage[] = ["portada", "mudanzas", "conocenos", "restauracion"];
 const STORAGE_PREFIX = "/storage/v1/object/public/products/";
 
 function text(formData: FormData, name: string, max: number) {
@@ -26,15 +29,16 @@ function pageOf(formData: FormData): BannerPage {
 
 /**
  * Permiso para editar banners: la sección Portada edita todos;
- * Agenda mudanzas puede editar los de Mudanzas y Conócenos.
+ * Agenda mudanzas puede editar los de Mudanzas y Conócenos; Restauración, los de su página.
  */
 async function requireBanners(page: BannerPage) {
   const access = await getAdminAccess();
   if (access.user && !access.user.is_anonymous) {
     if (access.sections.includes("portada")) return access;
-    if (page !== "portada" && access.sections.includes("mudanzas")) return access;
+    if (page === "restauracion" && access.sections.includes("restauracion")) return access;
+    if (page !== "portada" && page !== "restauracion" && access.sections.includes("mudanzas")) return access;
   }
-  return requireSection(page === "portada" ? "portada" : "mudanzas");
+  return requireSection(page === "portada" ? "portada" : page === "restauracion" ? "restauracion" : "mudanzas");
 }
 
 /** Ruta dentro del bucket a partir de la URL pública (solo fotos de banners). */
@@ -50,6 +54,7 @@ function refresh() {
   revalidatePath("/");
   revalidatePath("/mudanzas");
   revalidatePath("/mudanzas/conocenos");
+  revalidatePath("/restauracion");
   revalidatePath("/admin/portada");
   revalidatePath("/admin/paginas");
 }
@@ -91,7 +96,7 @@ export async function saveBanner(_prev: BannerState, formData: FormData): Promis
   if (id) {
     const { data: before } = await supabase.from("home_banners").select("image_url").eq("id", id).maybeSingle();
     const { error } = await supabase.from("home_banners").update(row).eq("id", id);
-    if (error) return { error: sinMigracion(error.code) ? FALTA_MIGRACION : "No se pudo guardar. Intenta de nuevo." };
+    if (error) return { error: sinMigracion(error.code) ? faltaMigracion(page) : "No se pudo guardar. Intenta de nuevo." };
     // Si se cambió o quitó la foto, borra la anterior del almacenamiento
     const old = bannerPath(before?.image_url ?? null);
     if (old && before?.image_url !== imageUrl) await supabase.storage.from("products").remove([old]);
@@ -110,7 +115,7 @@ export async function saveBanner(_prev: BannerState, formData: FormData): Promis
         error: error.code === "42P01"
           ? "Falta crear la tabla de banners: corre la migración 20261113140000_banners_portada.sql en Supabase."
           : sinMigracion(error.code)
-            ? FALTA_MIGRACION
+            ? faltaMigracion(page)
             : "No se pudo crear el banner. Intenta de nuevo.",
       };
     }

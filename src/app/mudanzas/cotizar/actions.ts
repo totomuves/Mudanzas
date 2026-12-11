@@ -86,5 +86,21 @@ export async function createBooking(_prev: BookingState, f: FormData): Promise<B
   }
   if (!id) return { error: "¡Se acaba de ocupar ese horario! Elige otro, por favor." };
 
+  // Mudanza + restauración: se unen las dos solicitudes (solo si son de la misma persona)
+  const restauracionId = str("restauracion_id", 40);
+  if (/^[0-9a-f-]{36}$/i.test(restauracionId) && user) {
+    const { error: linkError } = await createAdminClient().rpc("link_restoration_to_booking", {
+      p_request: restauracionId,
+      p_booking: id,
+      p_user: user.id,
+    });
+    if (linkError) console.error("[booking link restauracion]", linkError);
+    redirect(`/mudanzas/reserva/${id}`);
+  }
+  if (bool("wants_restoration")) {
+    await createAdminClient().from("bookings").update({ wants_restoration: true }).eq("id", id);
+    redirect(`/restauracion/cotizar?mudanza=${id}`);
+  }
+
   redirect(`/mudanzas/reserva/${id}`);
 }

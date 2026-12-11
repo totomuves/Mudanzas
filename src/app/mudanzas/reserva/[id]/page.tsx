@@ -17,9 +17,11 @@ export default async function ReservaPage({ params }: PageProps<"/mudanzas/reser
   const { supabase, user } = await getUser();
   if (!user) notFound();
 
-  const [{ data: b }, { data: settings }] = await Promise.all([
+  const [{ data: b }, { data: settings }, { data: restoration }] = await Promise.all([
     supabase.from("bookings").select("*, service_types(slug, name)").eq("id", id).maybeSingle(),
     supabase.from("moving_settings").select("whatsapp").eq("id", 1).maybeSingle(),
+    // Restauración unida a esta mudanza (si la tabla aún no existe, no se muestra)
+    supabase.from("restoration_requests").select("id").eq("moving_booking_id", id).limit(1).maybeSingle(),
   ]);
   if (!b) notFound();
   const st = BOOKING_STATUS[b.status];
@@ -51,7 +53,16 @@ export default async function ReservaPage({ params }: PageProps<"/mudanzas/reser
             Escribirnos por WhatsApp
           </a>
         )}
-        <Link href="/descubrir" className="rounded-full border-2 border-border py-3 font-extrabold">
+        {restoration ? (
+          <Link href={`/restauracion/solicitud/${restoration.id}`} className="flex items-center justify-center gap-2 rounded-full border-2 border-border py-3 font-extrabold">
+            <Icon name="brush" className="h-5 w-5" />Ver mi restauración
+          </Link>
+        ) : (
+          <Link href={`/restauracion/cotizar?mudanza=${b.id}`} className="flex items-center justify-center gap-2 rounded-full border-2 border-border py-3 font-extrabold">
+            <Icon name="brush" className="h-5 w-5" />Agregar restauración o pintura
+          </Link>
+        )}
+        <Link href="/descubrir" className="py-2 text-sm font-bold text-muted underline underline-offset-4">
           Mientras tanto, mira la tienda
         </Link>
       </div>

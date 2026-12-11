@@ -9,9 +9,17 @@ const STORAGE_PREFIX = "/storage/v1/object/public/products/";
 const FALTA_TABLA = "Falta crear la tabla: corre la migración 20261116130000_trabajos_mudanzas.sql en Supabase.";
 const FALTA_PAGINA = "Para poner fotos en la página Mudanzas falta correr la migración 20261116140000_banners_paginas.sql en Supabase.";
 
-/** Página de la galería: conocenos (por defecto) o mudanzas */
-function pageOf(formData: FormData) {
-  return formData.get("page") === "mudanzas" ? "mudanzas" : "conocenos";
+type WorkPage = "conocenos" | "mudanzas" | "restauracion";
+
+/** Página de la galería: conocenos (por defecto), mudanzas o restauracion */
+function pageOf(formData: FormData): WorkPage {
+  const p = formData.get("page");
+  return p === "mudanzas" || p === "restauracion" ? p : "conocenos";
+}
+
+/** Las fotos de Restauración las maneja esa sección; las demás, Mudanzas. */
+function requireWorks(formData: FormData) {
+  return requireSection(pageOf(formData) === "restauracion" ? "restauracion" : "mudanzas");
 }
 
 function text(formData: FormData, name: string, max: number) {
@@ -30,11 +38,12 @@ function workPath(url: string | null) {
 function refresh() {
   revalidatePath("/mudanzas");
   revalidatePath("/mudanzas/conocenos");
+  revalidatePath("/restauracion");
   revalidatePath("/admin/paginas");
 }
 
 export async function addWork(_prev: WorkState, formData: FormData): Promise<WorkState> {
-  const { supabase } = await requireSection("mudanzas");
+  const { supabase } = await requireWorks(formData);
   const imageUrl = text(formData, "image_url", 500);
   if (!imageUrl) return { error: "Sube una foto." };
   const page = pageOf(formData);
@@ -46,7 +55,7 @@ export async function addWork(_prev: WorkState, formData: FormData): Promise<Wor
     .maybeSingle();
   const { error } = await supabase.from("moving_works").insert({
     // Sin la migración de páginas no existe la columna: las fotos de Conócenos se guardan igual
-    ...(page === "mudanzas" ? { page } : {}),
+    ...(page !== "conocenos" ? { page } : {}),
     image_url: imageUrl,
     title: text(formData, "title", 80) || null,
     caption: text(formData, "caption", 140) || null,
@@ -62,13 +71,13 @@ export async function addWork(_prev: WorkState, formData: FormData): Promise<Wor
 }
 
 export async function toggleWork(formData: FormData) {
-  const { supabase } = await requireSection("mudanzas");
+  const { supabase } = await requireWorks(formData);
   await supabase.from("moving_works").update({ active: formData.get("active") === "1" }).eq("id", String(formData.get("id")));
   refresh();
 }
 
 export async function deleteWork(formData: FormData) {
-  const { supabase } = await requireSection("mudanzas");
+  const { supabase } = await requireWorks(formData);
   const id = String(formData.get("id"));
   const { data } = await supabase.from("moving_works").select("image_url").eq("id", id).maybeSingle();
   await supabase.from("moving_works").delete().eq("id", id);
@@ -79,7 +88,7 @@ export async function deleteWork(formData: FormData) {
 
 /** Sube o baja una foto en el orden de la galería de su página (la primera sale grande). */
 export async function moveWork(formData: FormData) {
-  const { supabase } = await requireSection("mudanzas");
+  const { supabase } = await requireWorks(formData);
   const id = String(formData.get("id"));
   const dir = formData.get("dir") === "up" ? -1 : 1;
   const query = () => supabase.from("moving_works").select("id, sort_order").order("sort_order").order("created_at");

@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { RestorationService, RestorationSettings } from "./restoration";
 import type { BannerPage, Category, HomeBanner, Product, ShippingRate } from "./types";
 import type { MovingSettings, ServiceType } from "./moving";
 import { COMUNAS } from "./comunas";
@@ -98,8 +99,24 @@ export async function getMovingData() {
   };
 }
 
+/** Trabajos y ajustes del servicio de restauración (vacío si aún no se corre la migración). */
+export async function getRestorationData() {
+  const supabase = await createClient();
+  const [{ data: services }, { data: settings }, { data: moving }] = await Promise.all([
+    supabase.from("restoration_services").select("*").eq("active", true).order("sort_order"),
+    supabase.from("restoration_settings").select("*").eq("id", 1).maybeSingle(),
+    supabase.from("moving_settings").select("whatsapp").eq("id", 1).maybeSingle(),
+  ]);
+  const s = settings as RestorationSettings | null;
+  return {
+    services: (services ?? []) as RestorationService[],
+    // Sin WhatsApp propio se usa el de mudanzas
+    settings: s ? { ...s, whatsapp: s.whatsapp || (moving?.whatsapp as string | null) || null } : null,
+  };
+}
+
 /** Fotos visibles de la galería de una página (vacío si aún no se corre la migración). */
-export async function getPagePhotos(page: "mudanzas" | "conocenos") {
+export async function getPagePhotos(page: "mudanzas" | "conocenos" | "restauracion") {
   const supabase = await createClient();
   const query = () =>
     supabase.from("moving_works").select("id, image_url, title, caption").eq("active", true).order("sort_order").order("created_at");
