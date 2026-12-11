@@ -5,7 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { SetupNotice } from "@/components/SetupNotice";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getReviews } from "@/lib/google-reviews";
-import { QuoteWizard, type Slot } from "./QuoteWizard";
+import { formatDay } from "@/lib/moving";
+import { wantsLabel } from "@/lib/restoration";
+import { QuoteWizard, type LinkedRestoration, type Slot } from "./QuoteWizard";
 
 export const metadata: Metadata = { title: "Cotizar mudanza" };
 
@@ -29,9 +31,30 @@ export default async function CotizarPage({ searchParams }: PageProps<"/mudanzas
     getReviews(),
   ]);
 
+  // ?restauracion=<id>: viene de pedir restauración; la mudanza queda unida a esa solicitud
+  let linked: LinkedRestoration | null = null;
+  const rid = typeof sp.restauracion === "string" ? sp.restauracion : "";
+  if (/^[0-9a-f-]{36}$/i.test(rid)) {
+    const { data: r } = await supabase
+      .from("restoration_requests")
+      .select("id, day, slot_time, wants_painting, wants_restoration, contact_name, contact_email, contact_phone, moving_booking_id")
+      .eq("id", rid)
+      .maybeSingle();
+    if (r && !r.moving_booking_id) {
+      linked = {
+        id: r.id,
+        label: `${wantsLabel(r.wants_painting, r.wants_restoration)} del ${formatDay(r.day).toLowerCase()}`,
+        contact_name: r.contact_name,
+        contact_email: r.contact_email ?? "",
+        contact_phone: r.contact_phone,
+      };
+    }
+  }
+
   return (
     <div className="space-y-4">
       <QuoteWizard
+        linkedRestoration={linked}
         services={services}
         settings={settings}
         slots={(data ?? []) as Slot[]}

@@ -163,7 +163,7 @@ export type MarketplaceSettings = {
 export type BannerStyle = "aurora" | "laguna" | "pastel" | "plano" | "suave" | "marca" | "oscuro";
 
 /** Páginas donde puede ir un banner */
-export type BannerPage = "portada" | "mudanzas" | "conocenos";
+export type BannerPage = "portada" | "mudanzas" | "conocenos" | "restauracion";
 
 /** Lugar del banner dentro de las páginas Mudanzas y Conócenos */
 export type BannerPlacement = "arriba" | "abajo";

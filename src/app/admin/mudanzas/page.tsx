@@ -31,6 +31,7 @@ type Row = {
   contact_name: string;
   contact_email: string | null;
   source?: string;
+  wants_restoration?: boolean;
   contact_phone: string;
   estimated_price: number;
   service_types: { slug: string; name: string } | null;
@@ -118,6 +119,7 @@ export default async function AdminMudanzasPage({ searchParams }: PageProps<"/ad
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <p className="text-xs text-muted">
                     {st?.label} · #{b.id.slice(0, 8)}{b.source === "admin" ? " · creada en el admin" : ""}
+                    {b.wants_restoration ? " · también pidió restauración" : ""}
                   </p>
                   <Link href={`/admin/mudanzas/${b.id}`} className="rounded-full border border-border px-3 py-1 text-sm font-bold hover:bg-surface">
                     Editar

@@ -16,6 +16,7 @@ export const metadata: Metadata = { title: "Banners y fotos de páginas" };
 const PAGES = {
   mudanzas: { label: "Mudanzas", href: "/mudanzas", photosTitle: "Fotos de la página" },
   conocenos: { label: "Conócenos", href: "/mudanzas/conocenos", photosTitle: "Trabajos realizados" },
+  restauracion: { label: "Restauración", href: "/restauracion", photosTitle: "Trabajos de pintura y restauración" },
 } as const;
 type EditablePage = keyof typeof PAGES;
 
@@ -23,14 +24,20 @@ type Work = { id: string; image_url: string; title: string | null; caption: stri
 
 export default async function PaginasAdminPage({ searchParams }: PageProps<"/admin/paginas">) {
   if (!hasSupabaseEnv()) return <SetupNotice />;
-  // Entra quien tiene Portada o Agenda mudanzas
+  // Entra quien tiene Portada, Mudanzas o Restauración
   const access = await getAdminAccess();
-  const { supabase, sections } =
-    access.sections.includes("portada") || access.sections.includes("mudanzas") ? access : await requireSection("mudanzas");
-  const canPhotos = sections.includes("mudanzas");
+  const { supabase, sections } = ["portada", "mudanzas", "restauracion"].some((k) => access.sections.includes(k as never))
+    ? access
+    : await requireSection("mudanzas");
+  // Páginas que puede editar: Portada todas; Mudanzas sus dos páginas; Restauración la suya
+  const allowed = (Object.keys(PAGES) as EditablePage[]).filter((p) =>
+    sections.includes("portada") || (p === "restauracion" ? sections.includes("restauracion") : sections.includes("mudanzas")),
+  );
 
   const sp = await searchParams;
-  const page: EditablePage = sp.pagina === "mudanzas" ? "mudanzas" : "conocenos";
+  const wanted = (typeof sp.pagina === "string" ? sp.pagina : "conocenos") as EditablePage;
+  const page: EditablePage = allowed.includes(wanted) ? wanted : allowed[0];
+  const canPhotos = sections.includes(page === "restauracion" ? "restauracion" : "mudanzas");
   const info = PAGES[page];
 
   const bannersRes = await supabase.from("home_banners").select("*").eq("page", page).order("sort_order").order("created_at");
@@ -53,11 +60,11 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
       <div className="space-y-3">
         <h1 className="text-2xl font-black">Banners y fotos de páginas</h1>
         <p className="text-muted">
-          Agrega banners y fotos a las páginas de mudanzas. Los banners pueden ser de foto completa, media foto, degradado o color plano.
+          Agrega banners y fotos a las páginas de mudanzas y restauración. Los banners pueden ser de foto completa, media foto, degradado o color plano.
           El resto de la página (precios, cotizador, reseñas) no cambia.
         </p>
         <nav className="flex flex-wrap gap-2" aria-label="Página">
-          {(Object.keys(PAGES) as EditablePage[]).map((p) => (
+          {allowed.map((p) => (
             <Link
               key={p}
               href={`/admin/paginas?pagina=${p}`}
@@ -119,14 +126,16 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
           <div>
             <h2 className="text-xl font-black">{info.photosTitle}</h2>
             <p className="text-sm text-muted">
-              Fotos reales: el camión cargado, muebles protegidos, el equipo trabajando. Salen como galería en la página {info.label}; la
+              {page === "restauracion" ? "Fotos reales: el antes y después de muebles, muros y pisos." : "Fotos reales: el camión cargado, muebles protegidos, el equipo trabajando."} Salen como galería en la página {info.label}; la
               primera sale más grande. Mientras no haya fotos visibles, la galería no aparece.
             </p>
           </div>
 
           {worksError ? (
             <p className="rounded-2xl bg-brand-soft p-4 text-sm font-bold">
-              {page === "mudanzas"
+              {page === "restauracion"
+                ? "Para poner fotos en la página Restauración falta correr en Supabase el archivo 20261211100000_restauracion.sql."
+                : page === "mudanzas"
                 ? "Para poner fotos en la página Mudanzas falta correr en Supabase el archivo 20261116140000_banners_paginas.sql."
                 : "Falta crear la tabla. En Supabase, abre SQL Editor y corre el archivo 20261116130000_trabajos_mudanzas.sql."}
             </p>
@@ -151,6 +160,7 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
                       <form action={toggleWork}>
                         <input type="hidden" name="id" value={w.id} />
                         <input type="hidden" name="active" value={w.active ? "0" : "1"} />
+                        <input type="hidden" name="page" value={page} />
                         <button className={`rounded-full px-3 py-1.5 ${w.active ? "bg-accent/12 text-accent" : "bg-surface text-muted"}`}>
                           {w.active ? "Visible" : "Oculta"}
                         </button>
@@ -169,6 +179,7 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
                       </form>
                       <form action={deleteWork}>
                         <input type="hidden" name="id" value={w.id} />
+                        <input type="hidden" name="page" value={page} />
                         <button className="rounded-full px-3 py-1.5 text-pass hover:bg-surface" aria-label="Borrar"><Icon name="trash" className="h-4 w-4" strokeWidth={2.2} /></button>
                       </form>
                     </div>

@@ -9,7 +9,7 @@ import { addWork, type WorkState } from "./work-actions";
 const input = "w-full rounded-xl border border-border bg-card px-3 py-2";
 
 /** Subir una foto a la galería de una página (sin quitar el fondo: son fotos reales). */
-export function WorkForm({ page }: { page: "mudanzas" | "conocenos" }) {
+export function WorkForm({ page }: { page: "mudanzas" | "conocenos" | "restauracion" }) {
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);

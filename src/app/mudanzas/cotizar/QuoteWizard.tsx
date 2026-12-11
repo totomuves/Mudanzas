@@ -16,6 +16,8 @@ import {
 import { createBooking, type BookingState } from "./actions";
 
 export type Slot = { day: string; slot_time: string; remaining: number };
+/** Solicitud de restauración a la que se une esta mudanza */
+export type LinkedRestoration = { id: string; label: string; contact_name: string; contact_email: string; contact_phone: string };
 
 const STEPS = ["Servicio", "Direcciones", "Extras", "Fecha", "Contacto"];
 
@@ -24,11 +26,13 @@ export function QuoteWizard({
   settings,
   slots,
   initialService,
+  linkedRestoration = null,
 }: {
   services: ServiceType[];
   settings: MovingSettings;
   slots: Slot[];
   initialService?: string;
+  linkedRestoration?: LinkedRestoration | null;
 }) {
   const [state, action, pending] = useActionState<BookingState, FormData>(createBooking, {});
   const [step, setStep] = useState(initialService && services.some((s) => s.slug === initialService) ? 1 : 0);
@@ -48,9 +52,11 @@ export function QuoteWizard({
     notes: "",
     day: "",
     slot_time: "",
-    contact_name: "",
-    contact_email: "",
-    contact_phone: "",
+    contact_name: linkedRestoration?.contact_name ?? "",
+    contact_email: linkedRestoration?.contact_email ?? "",
+    contact_phone: linkedRestoration?.contact_phone ?? "",
+    wants_restoration: false,
+    restauracion_id: linkedRestoration?.id ?? "",
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
 
@@ -95,6 +101,11 @@ export function QuoteWizard({
 
       <div>
         <h1 className="text-3xl font-black">Cotiza tu mudanza</h1>
+        {linkedRestoration && (
+          <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-accent">
+            <Icon name="brush" className="h-4 w-4" strokeWidth={2.2} />Se une a tu {linkedRestoration.label}
+          </p>
+        )}
         <ol className="mt-3 flex gap-1">
           {STEPS.map((s, i) => (
             <li key={s} className="flex-1">
@@ -214,6 +225,15 @@ export function QuoteWizard({
               <button type="button" className="h-9 w-9 rounded-full border border-border text-lg font-black" onClick={() => set("heavy_items", Math.min(10, f.heavy_items + 1))}>+</button>
             </span>
           </div>
+          {!linkedRestoration && (
+            <label className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
+              <input type="checkbox" className="mt-1" checked={f.wants_restoration} onChange={(e) => set("wants_restoration", e.target.checked)} />
+              <span>
+                <span className="flex items-center gap-1.5 font-bold"><Icon name="brush" className="h-4 w-4" strokeWidth={2.2} />También quiero restauración o pintura</span>
+                <span className="text-sm text-muted">Pintamos tu nueva casa o restauramos tus muebles. Al reservar te llevamos a cotizarlo.</span>
+              </span>
+            </label>
+          )}
           <textarea
             className={input}
             rows={3}
@@ -313,7 +333,7 @@ export function QuoteWizard({
           </div>
           {state.error && <p className="rounded-xl bg-pass/10 p-3 text-sm font-bold text-pass">{state.error}</p>}
           <button disabled={pending} className="w-full rounded-full bg-brand py-4 text-lg font-extrabold text-white disabled:opacity-60">
-            {pending ? "Reservando…" : "Reservar mi hora"}
+            {pending ? "Reservando…" : f.wants_restoration ? "Reservar y seguir con la restauración" : "Reservar mi hora"}
           </button>
           <p className="text-center text-xs text-muted">No pagas nada ahora. Te contactamos para confirmar.</p>
         </section>
