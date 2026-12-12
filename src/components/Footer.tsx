@@ -22,7 +22,7 @@ const COLUMNS = [
       { href: "/envios", label: "Envíos y retiro" },
       { href: "/devoluciones", label: "Cambios y devoluciones" },
       { href: "/retiramos", label: "Retiramos lo que ya no usas" },
-      { href: "/restauracion", label: "Restauración y pintura" },
+      { href: "/hogar", label: "Servicios para el hogar" },
       { href: "/contacto", label: "Contacto" },
       { href: "/mudanzas/conocenos", label: "Conócenos" },
     ],

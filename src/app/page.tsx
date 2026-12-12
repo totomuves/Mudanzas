@@ -129,13 +129,13 @@ export default async function Home() {
         <Icon name="arrow" className="h-6 w-6 transition group-hover:translate-x-1" />
       </Link>
 
-      <Link href="/restauracion" className="group -mt-4 flex items-center gap-4 rounded-card bg-surface p-5 md:-mt-6 md:p-8">
+      <Link href="/hogar" className="group -mt-4 flex items-center gap-4 rounded-card bg-surface p-5 md:-mt-6 md:p-8">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-background">
           <Icon name="paintRoller" className="h-7 w-7" />
         </span>
         <span className="flex-1">
-          <span className="block text-lg font-black">¿Pintamos o restauramos?</span>
-          <span className="block text-sm text-muted">Pintura de muros y fachadas, y restauración de muebles. Cotiza en línea y elige tu hora.</span>
+          <span className="block text-lg font-black">Servicios para el hogar</span>
+          <span className="block text-sm text-muted">Pintura, restauración de muebles e instalaciones (TV, muebles, electrodomésticos). Cotiza en línea y elige tu hora.</span>
         </span>
         <Icon name="arrow" className="h-6 w-6 transition group-hover:translate-x-1" />
       </Link>

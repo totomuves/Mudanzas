@@ -11,5 +11,5 @@ export async function setRestorationStatus(formData: FormData) {
   const status = String(formData.get("status"));
   if (!STATUSES.includes(status)) return;
   await supabase.from("restoration_requests").update({ status }).eq("id", id);
-  revalidatePath("/admin/restauracion");
+  revalidatePath("/admin/hogar");
 }

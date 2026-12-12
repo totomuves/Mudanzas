@@ -47,7 +47,7 @@ export async function saveRestorationSettings(_prev: SettingsState, f: FormData)
     .eq("id", 1);
   if (error) return { error: "No se pudo guardar. Intenta de nuevo." };
 
-  revalidatePath("/admin/restauracion/ajustes");
-  revalidatePath("/restauracion", "layout");
+  revalidatePath("/admin/hogar/ajustes");
+  revalidatePath("/hogar", "layout");
   return { ok: "Ajustes guardados. Ya se aplican en el cotizador." };
 }

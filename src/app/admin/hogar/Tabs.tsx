@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
 
 const TABS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/admin/restauracion", label: "Agenda", icon: "calendar" },
-  { href: "/admin/restauracion/nueva", label: "Nuevo trabajo", icon: "note" },
-  { href: "/admin/restauracion/servicios", label: "Servicios y precios", icon: "calculator" },
-  { href: "/admin/restauracion/ajustes", label: "Horarios y recargos", icon: "clock" },
+  { href: "/admin/hogar", label: "Agenda", icon: "calendar" },
+  { href: "/admin/hogar/nueva", label: "Nuevo trabajo", icon: "note" },
+  { href: "/admin/hogar/servicios", label: "Servicios y precios", icon: "calculator" },
+  { href: "/admin/hogar/tipos", label: "Tipos de servicio", icon: "grid" },
+  { href: "/admin/hogar/ajustes", label: "Horarios y recargos", icon: "clock" },
   { href: "/admin/paginas?pagina=restauracion", label: "Banners y fotos", icon: "image" },
 ];
 

@@ -16,7 +16,7 @@ const NAV: NavItem[] = [
   { href: "/reparto", label: "Reparto", section: "reparto" },
   { href: "/admin/recomendador", label: "Recomendador", section: "recomendador" },
   { href: "/admin/mudanzas", label: "Mudanzas", section: "mudanzas" },
-  { href: "/admin/restauracion", label: "Restauración", section: "restauracion" },
+  { href: "/admin/hogar", label: "Hogar", section: "restauracion" },
   { href: "/admin/paginas", label: "Banners y fotos", section: ["portada", "mudanzas", "restauracion"] },
   { href: "/admin/equipo", label: "Equipo", section: "equipo" },
 ];

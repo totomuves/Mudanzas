@@ -49,7 +49,7 @@ export function BannerForm({ banner, page = "portada", onDone }: { banner?: Home
     title: banner?.title ?? "",
     subtitle: banner?.subtitle ?? "",
     cta_label: banner ? banner.cta_label ?? "" : "Ver más",
-    href: banner?.href ?? (page === "portada" ? "/catalogo" : page === "restauracion" ? "/restauracion/cotizar" : "/mudanzas/cotizar"),
+    href: banner?.href ?? (page === "portada" ? "/catalogo" : page === "restauracion" ? "/hogar/cotizar" : "/mudanzas/cotizar"),
     // Fondo que se usa en degradado, color plano y al lado de la media foto
     gradient: (GRADIENTS.some((g) => g.key === banner?.style) ? banner!.style : "aurora") as BannerStyle,
     flat: banner?.style === "plano" || !!legacy,

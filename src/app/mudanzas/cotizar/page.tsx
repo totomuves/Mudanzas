@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { hasSupabaseEnv } from "@/lib/env";
-import { getMovingData } from "@/lib/data";
+import { getAllRestorationCategories, getMovingData } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { SetupNotice } from "@/components/SetupNotice";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getReviews } from "@/lib/google-reviews";
 import { formatDay } from "@/lib/moving";
-import { wantsLabel } from "@/lib/restoration";
+import { categoriesLabel, requestCategories } from "@/lib/restoration";
 import { QuoteWizard, type LinkedRestoration, type Slot } from "./QuoteWizard";
 
 export const metadata: Metadata = { title: "Cotizar mudanza" };
@@ -37,13 +37,14 @@ export default async function CotizarPage({ searchParams }: PageProps<"/mudanzas
   if (/^[0-9a-f-]{36}$/i.test(rid)) {
     const { data: r } = await supabase
       .from("restoration_requests")
-      .select("id, day, slot_time, wants_painting, wants_restoration, contact_name, contact_email, contact_phone, moving_booking_id")
+      .select("*")
       .eq("id", rid)
       .maybeSingle();
     if (r && !r.moving_booking_id) {
+      const { categories } = await getAllRestorationCategories();
       linked = {
         id: r.id,
-        label: `${wantsLabel(r.wants_painting, r.wants_restoration)} del ${formatDay(r.day).toLowerCase()}`,
+        label: `solicitud de ${categoriesLabel(requestCategories(r), categories).toLowerCase()} del ${formatDay(r.day).toLowerCase()}`,
         contact_name: r.contact_name,
         contact_email: r.contact_email ?? "",
         contact_phone: r.contact_phone,

@@ -34,6 +34,7 @@ export async function saveAdminRestoration(_prev: AdminRequestState, f: FormData
     day: str("day", 10),
     slot_time: str("slot_time", 5),
     items,
+    ...(f.get("has_categories") === "1" ? { categories: Array.from(new Set(items.map((i) => i.category))) } : {}),
     wants_painting: items.some((i) => i.category === "pintura"),
     wants_restoration: items.some((i) => i.category === "restauracion"),
     materials: f.get("materials") === "on",
@@ -74,7 +75,7 @@ export async function saveAdminRestoration(_prev: AdminRequestState, f: FormData
     }
   }
 
-  revalidatePath("/admin/restauracion");
-  revalidatePath("/restauracion/cotizar");
-  redirect(`/admin/restauracion?ok=${id ? "editado" : "creado"}`);
+  revalidatePath("/admin/hogar");
+  revalidatePath("/hogar/cotizar");
+  redirect(`/admin/hogar?ok=${id ? "editado" : "creado"}`);
 }

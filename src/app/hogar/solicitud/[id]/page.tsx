@@ -5,29 +5,31 @@ import { hasSupabaseEnv } from "@/lib/env";
 import { getUser } from "@/lib/supabase/server";
 import { formatCLP } from "@/lib/format";
 import { BOOKING_STATUS, formatDay } from "@/lib/moving";
-import { UNITS, wantsLabel, type RestorationItem } from "@/lib/restoration";
+import { categoriesLabel, requestCategories, UNITS, type RestorationItem } from "@/lib/restoration";
+import { getRestorationData } from "@/lib/data";
 import { SetupNotice } from "@/components/SetupNotice";
 import { Icon } from "@/components/Icon";
 
-export const metadata: Metadata = { title: "Tu solicitud de restauración" };
+export const metadata: Metadata = { title: "Tu solicitud de servicios para el hogar" };
 
-export default async function SolicitudRestauracionPage({ params }: PageProps<"/restauracion/solicitud/[id]">) {
+export default async function SolicitudRestauracionPage({ params }: PageProps<"/hogar/solicitud/[id]">) {
   if (!hasSupabaseEnv()) return <SetupNotice />;
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase, user } = await getUser();
   if (!user) notFound();
 
-  const [{ data: r }, { data: settings }, { data: moving }] = await Promise.all([
+  const [{ data: r }, { data: settings }, { data: moving }, { categories }] = await Promise.all([
     supabase.from("restoration_requests").select("*").eq("id", id).maybeSingle(),
     supabase.from("restoration_settings").select("whatsapp").eq("id", 1).maybeSingle(),
     supabase.from("moving_settings").select("whatsapp").eq("id", 1).maybeSingle(),
+    getRestorationData(),
   ]);
   if (!r) notFound();
   const st = BOOKING_STATUS[r.status];
   const wa = (settings?.whatsapp || moving?.whatsapp)?.replace(/\D/g, "");
   const waText = encodeURIComponent(
-    `Hola, hice la solicitud de restauración #${String(r.id).slice(0, 8)} para el ${formatDay(r.day).toLowerCase()} a las ${r.slot_time}. Les mando fotos de lo que hay que hacer.`,
+    `Hola, hice la solicitud #${String(r.id).slice(0, 8)} para el ${formatDay(r.day).toLowerCase()} a las ${r.slot_time}. Les mando fotos de lo que hay que hacer.`,
   );
   const items = (r.items ?? []) as RestorationItem[];
 
@@ -38,11 +40,11 @@ export default async function SolicitudRestauracionPage({ params }: PageProps<"/
       </div>
       <h1 className="text-3xl font-black">{r.status === "requested" ? "¡Solicitud recibida!" : `Solicitud ${st.label.toLowerCase()}`}</h1>
       {r.status === "requested" && (
-        <p className="text-muted">Te escribiremos por WhatsApp para confirmar. Si nos mandas fotos de lo que hay que pintar o restaurar, el precio queda más exacto.</p>
+        <p className="text-muted">Te escribiremos por WhatsApp para confirmar. Si nos mandas fotos de lo que hay que hacer, el precio queda más exacto.</p>
       )}
       <div className="space-y-1.5 rounded-card bg-surface p-4 text-left text-sm [&>p]:flex [&>p]:items-start [&>p]:gap-2">
         <p className="font-extrabold">
-          <Icon name="brush" className="h-5 w-5" /> {wantsLabel(r.wants_painting, r.wants_restoration)}
+          <Icon name="brush" className="h-5 w-5" /> {categoriesLabel(requestCategories(r), categories)}
         </p>
         <p><Icon name="calendar" className="mt-0.5 h-4 w-4" /><span className="first-letter:uppercase">{formatDay(r.day)} · {r.slot_time} hrs</span></p>
         <p><Icon name="pin" className="mt-0.5 h-4 w-4" />{r.address}, {r.comuna}</p>

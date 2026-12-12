@@ -99,7 +99,7 @@ export async function createBooking(_prev: BookingState, f: FormData): Promise<B
   }
   if (bool("wants_restoration")) {
     await createAdminClient().from("bookings").update({ wants_restoration: true }).eq("id", id);
-    redirect(`/restauracion/cotizar?mudanza=${id}`);
+    redirect(`/hogar/cotizar?mudanza=${id}`);
   }
 
   redirect(`/mudanzas/reserva/${id}`);

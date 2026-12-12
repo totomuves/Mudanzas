@@ -4,13 +4,14 @@ import { hasSupabaseEnv } from "@/lib/env";
 import { requireSection } from "@/lib/admin";
 import { formatCLP } from "@/lib/format";
 import { BOOKING_STATUS, formatDay } from "@/lib/moving";
-import { categoryIcon, UNITS, wantsLabel, type RestorationItem } from "@/lib/restoration";
+import { categoriesLabel, categoryIcon, requestCategories, UNITS, type RestorationItem } from "@/lib/restoration";
+import { getAllRestorationCategories } from "@/lib/data";
 import { SetupNotice } from "@/components/SetupNotice";
 import { Icon } from "@/components/Icon";
 import { setRestorationStatus } from "./actions";
 import { RestauracionTabs } from "./Tabs";
 
-export const metadata: Metadata = { title: "Agenda de restauración" };
+export const metadata: Metadata = { title: "Agenda de servicios para el hogar" };
 
 export type RestorationRow = {
   id: string;
@@ -19,6 +20,7 @@ export type RestorationRow = {
   status: string;
   wants_painting: boolean;
   wants_restoration: boolean;
+  categories?: string[];
   items: RestorationItem[];
   materials: boolean;
   address: string;
@@ -34,7 +36,7 @@ export type RestorationRow = {
   source: string;
 };
 
-export default async function AdminRestauracionPage({ searchParams }: PageProps<"/admin/restauracion">) {
+export default async function AdminRestauracionPage({ searchParams }: PageProps<"/admin/hogar">) {
   if (!hasSupabaseEnv()) return <SetupNotice />;
   const { supabase, sections } = await requireSection("restauracion");
   const sp = await searchParams;
@@ -44,21 +46,21 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
 
   let q = supabase.from("restoration_requests").select("*").order("day").order("slot_time").limit(300);
   if (!showPast) q = q.gte("day", today);
-  const { data, error } = await q;
+  const [{ data, error }, { categories }] = await Promise.all([q, getAllRestorationCategories()]);
   const rows = (data ?? []) as RestorationRow[];
   const canMoves = sections.includes("mudanzas");
 
   return (
     <div className="space-y-8">
-      <RestauracionTabs active="/admin/restauracion" />
+      <RestauracionTabs active="/admin/hogar" />
       {okMsg && <p className="rounded-2xl bg-accent/12 p-4 text-sm font-bold text-accent">{okMsg}</p>}
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-2xl font-black">Agenda de restauración</h1>
+        <h1 className="text-2xl font-black">Servicios para el hogar</h1>
         <div className="flex flex-wrap items-center gap-4">
-          <a href={showPast ? "/admin/restauracion" : "/admin/restauracion?ver=todas"} className="text-sm font-bold text-brand">
+          <a href={showPast ? "/admin/hogar" : "/admin/hogar?ver=todas"} className="text-sm font-bold text-brand">
             {showPast ? "Ver solo próximos" : "Ver también pasados"}
           </a>
-          <Link href="/admin/restauracion/nueva" className="rounded-full bg-brand px-4 py-2 text-sm font-extrabold text-white hover:bg-brand-dark">
+          <Link href="/admin/hogar/nueva" className="rounded-full bg-brand px-4 py-2 text-sm font-extrabold text-white hover:bg-brand-dark">
             + Nuevo trabajo
           </Link>
         </div>
@@ -84,7 +86,7 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
                       {formatDay(r.day)} · {r.slot_time} hrs
                     </p>
                     <p className="flex items-center gap-1.5 text-sm">
-                      <Icon name="brush" className="h-4 w-4" /> {wantsLabel(r.wants_painting, r.wants_restoration)} · <b>{formatCLP(r.estimated_price)}</b>
+                      <Icon name="tools" className="h-4 w-4" /> {categoriesLabel(requestCategories(r), categories)} · <b>{formatCLP(r.estimated_price)}</b>
                     </p>
                   </div>
                   <form action={setRestorationStatus} className="flex items-center gap-2">
@@ -100,7 +102,7 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
                 <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-bold">
                   {r.items.map((i) => (
                     <li key={i.slug} className="flex items-center gap-1 rounded-full bg-surface px-2.5 py-1">
-                      <Icon name={categoryIcon(i.category)} className="h-3.5 w-3.5" />
+                      <Icon name={categoryIcon(i.category, categories)} className="h-3.5 w-3.5" />
                       {i.name}{i.unit !== "trabajo" ? ` · ${i.qty.toLocaleString("es-CL")} ${UNITS[i.unit].short}` : ""}
                     </li>
                   ))}
@@ -130,7 +132,7 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
                   <p className="text-xs text-muted">
                     {st?.label} · #{r.id.slice(0, 8)}{r.source === "admin" ? " · creado en el admin" : ""}
                   </p>
-                  <Link href={`/admin/restauracion/${r.id}`} className="rounded-full border border-border px-3 py-1 text-sm font-bold hover:bg-surface">
+                  <Link href={`/admin/hogar/${r.id}`} className="rounded-full border border-border px-3 py-1 text-sm font-bold hover:bg-surface">
                     Editar
                   </Link>
                 </div>
@@ -142,8 +144,8 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
 
       <p className="text-xs text-muted">
         Los días sin atención (feriados, vacaciones) son los mismos de la agenda de mudanzas. Precios en{" "}
-        <Link href="/admin/restauracion/servicios" className="font-bold underline underline-offset-4">Servicios y precios</Link>; bloques, cupos y WhatsApp en{" "}
-        <Link href="/admin/restauracion/ajustes" className="font-bold underline underline-offset-4">Horarios y recargos</Link>.
+        <Link href="/admin/hogar/servicios" className="font-bold underline underline-offset-4">Servicios y precios</Link>; bloques, cupos y WhatsApp en{" "}
+        <Link href="/admin/hogar/ajustes" className="font-bold underline underline-offset-4">Horarios y recargos</Link>.
       </p>
     </div>
   );

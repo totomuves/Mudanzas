@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Banners y fotos de páginas" };
 const PAGES = {
   mudanzas: { label: "Mudanzas", href: "/mudanzas", photosTitle: "Fotos de la página" },
   conocenos: { label: "Conócenos", href: "/mudanzas/conocenos", photosTitle: "Trabajos realizados" },
-  restauracion: { label: "Restauración", href: "/restauracion", photosTitle: "Trabajos de pintura y restauración" },
+  restauracion: { label: "Hogar", href: "/hogar", photosTitle: "Trabajos realizados" },
 } as const;
 type EditablePage = keyof typeof PAGES;
 
@@ -60,7 +60,7 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
       <div className="space-y-3">
         <h1 className="text-2xl font-black">Banners y fotos de páginas</h1>
         <p className="text-muted">
-          Agrega banners y fotos a las páginas de mudanzas y restauración. Los banners pueden ser de foto completa, media foto, degradado o color plano.
+          Agrega banners y fotos a las páginas de mudanzas y servicios para el hogar. Los banners pueden ser de foto completa, media foto, degradado o color plano.
           El resto de la página (precios, cotizador, reseñas) no cambia.
         </p>
         <nav className="flex flex-wrap gap-2" aria-label="Página">
@@ -134,7 +134,7 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
           {worksError ? (
             <p className="rounded-2xl bg-brand-soft p-4 text-sm font-bold">
               {page === "restauracion"
-                ? "Para poner fotos en la página Restauración falta correr en Supabase el archivo 20261211100000_restauracion.sql."
+                ? "Para poner fotos en la página Hogar falta correr en Supabase el archivo 20261211100000_restauracion.sql."
                 : page === "mudanzas"
                 ? "Para poner fotos en la página Mudanzas falta correr en Supabase el archivo 20261116140000_banners_paginas.sql."
                 : "Falta crear la tabla. En Supabase, abre SQL Editor y corre el archivo 20261116130000_trabajos_mudanzas.sql."}

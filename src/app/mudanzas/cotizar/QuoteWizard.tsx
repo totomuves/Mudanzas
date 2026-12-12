@@ -229,8 +229,8 @@ export function QuoteWizard({
             <label className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
               <input type="checkbox" className="mt-1" checked={f.wants_restoration} onChange={(e) => set("wants_restoration", e.target.checked)} />
               <span>
-                <span className="flex items-center gap-1.5 font-bold"><Icon name="brush" className="h-4 w-4" strokeWidth={2.2} />También quiero restauración o pintura</span>
-                <span className="text-sm text-muted">Pintamos tu nueva casa o restauramos tus muebles. Al reservar te llevamos a cotizarlo.</span>
+                <span className="flex items-center gap-1.5 font-bold"><Icon name="brush" className="h-4 w-4" strokeWidth={2.2} />También quiero pintura, restauración o instalaciones</span>
+                <span className="text-sm text-muted">Pintamos tu nueva casa, restauramos tus muebles o instalamos TV y electrodomésticos. Al reservar te llevamos a cotizarlo.</span>
               </span>
             </label>
           )}
@@ -333,7 +333,7 @@ export function QuoteWizard({
           </div>
           {state.error && <p className="rounded-xl bg-pass/10 p-3 text-sm font-bold text-pass">{state.error}</p>}
           <button disabled={pending} className="w-full rounded-full bg-brand py-4 text-lg font-extrabold text-white disabled:opacity-60">
-            {pending ? "Reservando…" : f.wants_restoration ? "Reservar y seguir con la restauración" : "Reservar mi hora"}
+            {pending ? "Reservando…" : f.wants_restoration ? "Reservar y seguir con los servicios" : "Reservar mi hora"}
           </button>
           <p className="text-center text-xs text-muted">No pagas nada ahora. Te contactamos para confirmar.</p>
         </section>

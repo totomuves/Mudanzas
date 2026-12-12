@@ -6,7 +6,7 @@ import type { RestorationSettings } from "@/lib/restoration";
 import { RestauracionTabs } from "../Tabs";
 import { SettingsForm } from "./SettingsForm";
 
-export const metadata: Metadata = { title: "Horarios y recargos de restauración" };
+export const metadata: Metadata = { title: "Horarios y recargos para el hogar" };
 
 export default async function RestauracionAjustesPage() {
   if (!hasSupabaseEnv()) return <SetupNotice />;
@@ -15,16 +15,16 @@ export default async function RestauracionAjustesPage() {
 
   return (
     <div className="space-y-6">
-      <RestauracionTabs active="/admin/restauracion/ajustes" />
+      <RestauracionTabs active="/admin/hogar/ajustes" />
       <div className="space-y-1">
         <h1 className="text-2xl font-black">Horarios y recargos</h1>
-        <p className="text-muted">Lo que cambies aquí se aplica de inmediato en el cotizador y en la página de restauración.</p>
+        <p className="text-muted">Lo que cambies aquí se aplica de inmediato en el cotizador y en la página de servicios para el hogar.</p>
       </div>
       {data ? (
         <SettingsForm settings={data as RestorationSettings} />
       ) : (
         <p className="rounded-2xl bg-brand-soft p-4 text-sm font-bold">
-          No se encontró la configuración de restauración. Revisa que esté corrida la migración 20261211100000_restauracion.sql.
+          No se encontró la configuración de servicios para el hogar. Revisa que esté corrida la migración 20261211100000_restauracion.sql.
         </p>
       )}
     </div>

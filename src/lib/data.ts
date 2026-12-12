@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { RestorationService, RestorationSettings } from "./restoration";
+import { DEFAULT_CATEGORIES, type CategoryRow, type RestorationService, type RestorationSettings } from "./restoration";
 import type { BannerPage, Category, HomeBanner, Product, ShippingRate } from "./types";
 import type { MovingSettings, ServiceType } from "./moving";
 import { COMUNAS } from "./comunas";
@@ -102,17 +102,29 @@ export async function getMovingData() {
 /** Trabajos y ajustes del servicio de restauración (vacío si aún no se corre la migración). */
 export async function getRestorationData() {
   const supabase = await createClient();
-  const [{ data: services }, { data: settings }, { data: moving }] = await Promise.all([
+  const [{ data: services }, { data: settings }, { data: moving }, cats] = await Promise.all([
     supabase.from("restoration_services").select("*").eq("active", true).order("sort_order"),
     supabase.from("restoration_settings").select("*").eq("id", 1).maybeSingle(),
     supabase.from("moving_settings").select("whatsapp").eq("id", 1).maybeSingle(),
+    supabase.from("restoration_categories").select("*").eq("active", true).order("sort_order"),
   ]);
   const s = settings as RestorationSettings | null;
+  // Sin la migración de tipos se usan pintura y restauración
+  const categories = cats.error ? DEFAULT_CATEGORIES : ((cats.data ?? []) as CategoryRow[]);
   return {
-    services: (services ?? []) as RestorationService[],
+    categories,
+    // Solo trabajos de tipos visibles
+    services: ((services ?? []) as RestorationService[]).filter((x) => categories.some((c) => c.slug === x.category)),
     // Sin WhatsApp propio se usa el de mudanzas
     settings: s ? { ...s, whatsapp: s.whatsapp || (moving?.whatsapp as string | null) || null } : null,
   };
+}
+
+/** Todos los tipos de servicio del hogar, también los ocultos (para el admin). */
+export async function getAllRestorationCategories(): Promise<{ categories: CategoryRow[]; missing: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("restoration_categories").select("*").order("sort_order").order("slug");
+  return error ? { categories: DEFAULT_CATEGORIES, missing: true } : { categories: (data ?? []) as CategoryRow[], missing: false };
 }
 
 /** Fotos visibles de la galería de una página (vacío si aún no se corre la migración). */

@@ -8,7 +8,7 @@ export const ADMIN_SECTIONS = [
   { key: "reparto", label: "Reparto (chofer)", href: "/reparto", hint: "Ver sus rutas, navegar y registrar entregas con firma y foto" },
   { key: "recomendador", label: "Recomendador", href: "/admin/recomendador", hint: "Ajustes de \"conocer al comprador\"" },
   { key: "mudanzas", label: "Mudanzas", href: "/admin/mudanzas", hint: "Agenda, crear y editar mudanzas, servicios y precios, horarios, WhatsApp y banners y fotos de las páginas de mudanzas" },
-  { key: "restauracion", label: "Restauración", href: "/admin/restauracion", hint: "Agenda de pintura y restauración, crear y editar trabajos, servicios y precios, horarios y banners y fotos de su página" },
+  { key: "restauracion", label: "Servicios para el hogar", href: "/admin/hogar", hint: "Agenda de pintura, restauración e instalaciones, crear y editar trabajos, tipos, servicios y precios, horarios y banners y fotos de su página" },
 ] as const;
 
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]["key"];

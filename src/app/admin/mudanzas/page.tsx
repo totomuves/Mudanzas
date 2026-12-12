@@ -119,7 +119,7 @@ export default async function AdminMudanzasPage({ searchParams }: PageProps<"/ad
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <p className="text-xs text-muted">
                     {st?.label} · #{b.id.slice(0, 8)}{b.source === "admin" ? " · creada en el admin" : ""}
-                    {b.wants_restoration ? " · también pidió restauración" : ""}
+                    {b.wants_restoration ? " · también pidió servicios para el hogar" : ""}
                   </p>
                   <Link href={`/admin/mudanzas/${b.id}`} className="rounded-full border border-border px-3 py-1 text-sm font-bold hover:bg-surface">
                     Editar

@@ -11,7 +11,7 @@ import {
   MoveRight, Navigation, NotebookPen, Package, PackageOpen, PartyPopper, PawPrint, Plus, Phone, Piano, Plug, RotateCcw,
   RotateCw, Search, Shirt, ShoppingBag, Sofa, Sparkles, Star, Store, Telescope, ThumbsUp, Trash2, Trophy, Truck,
   User, Users, UtensilsCrossed, Wand2, Warehouse, Wrench, X, Zap, BedDouble, Hammer, Frown, Rocket, Sprout,
-  ShieldCheck, Mountain, MessageCircle, Recycle, Quote, Ruler, Handshake, Route, ExternalLink, PaintRoller, Paintbrush, Armchair,
+  ShieldCheck, Mountain, MessageCircle, Recycle, Quote, Ruler, Handshake, Route, ExternalLink, PaintRoller, Paintbrush, Armchair, Tv, WashingMachine, Cctv, Drill,
   type LucideIcon,
 } from "lucide-react";
 
@@ -39,7 +39,8 @@ const ICONS = {
   shield: ShieldCheck, mountain: Mountain, chat: MessageCircle, recycle: Recycle, quote: Quote, ruler: Ruler,
   handshake: Handshake, routeMap: Route, external: ExternalLink,
   // restauración y pintura
-  paintRoller: PaintRoller, brush: Paintbrush, armchair: Armchair,
+  paintRoller: PaintRoller, brush: Paintbrush, armchair: Armchair, tv: Tv, washer: WashingMachine, cctv: Cctv,
+  drill: Drill,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

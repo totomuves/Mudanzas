@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getRestorationData } from "@/lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { COMUNAS } from "@/lib/comunas";
 import {
@@ -48,15 +49,13 @@ export async function createRestorationRequest(_prev: RequestState, f: FormData)
   if (input.contact_phone.replace(/\D/g, "").length < 8) return { error: "Escribe un teléfono de contacto." };
 
   const supabase = await createClient();
-  const [{ data: services }, { data: settings }] = await Promise.all([
-    supabase.from("restoration_services").select("*").eq("active", true),
-    supabase.from("restoration_settings").select("*").eq("id", 1).maybeSingle(),
-  ]);
-  if (!services || !settings) return { error: "El servicio aún no está disponible. Escríbenos por WhatsApp." };
+  const { services, settings } = await getRestorationData();
+  if (services.length === 0 || !settings) return { error: "El servicio aún no está disponible. Escríbenos por WhatsApp." };
 
   // El precio se recalcula en el servidor con los precios guardados
   const items = buildItems(services as RestorationService[], qtys);
   if (items.length === 0) return { error: "Elige al menos un trabajo." };
+  input.materials = input.materials && items.some((i) => i.category === "pintura" || i.category === "restauracion");
   const { total } = computeRestorationQuote({ items, materials: input.materials, day: input.day }, settings as RestorationSettings);
 
   let {
@@ -71,6 +70,7 @@ export async function createRestorationRequest(_prev: RequestState, f: FormData)
     p: {
       ...input,
       wants_moving: input.wants_moving && !input.moving_booking_id,
+      categories: Array.from(new Set(items.map((i) => i.category))),
       wants_painting: items.some((i) => i.category === "pintura"),
       wants_restoration: items.some((i) => i.category === "restauracion"),
       items,
@@ -86,5 +86,5 @@ export async function createRestorationRequest(_prev: RequestState, f: FormData)
 
   // Si también quiere mudanza, sigue al cotizador de mudanzas con esta solicitud unida
   if (input.wants_moving && !input.moving_booking_id) redirect(`/mudanzas/cotizar?restauracion=${id}`);
-  redirect(`/restauracion/solicitud/${id}`);
+  redirect(`/hogar/solicitud/${id}`);
 }
