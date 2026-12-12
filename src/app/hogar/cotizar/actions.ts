@@ -86,5 +86,5 @@ export async function createRestorationRequest(_prev: RequestState, f: FormData)
 
   // Si también quiere mudanza, sigue al cotizador de mudanzas con esta solicitud unida
   if (input.wants_moving && !input.moving_booking_id) redirect(`/mudanzas/cotizar?restauracion=${id}`);
-  redirect(`/restauracion/solicitud/${id}`);
+  redirect(`/hogar/solicitud/${id}`);
 }

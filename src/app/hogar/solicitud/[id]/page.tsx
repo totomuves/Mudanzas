@@ -10,9 +10,9 @@ import { getRestorationData } from "@/lib/data";
 import { SetupNotice } from "@/components/SetupNotice";
 import { Icon } from "@/components/Icon";
 
-export const metadata: Metadata = { title: "Tu solicitud de restauración" };
+export const metadata: Metadata = { title: "Tu solicitud de servicios para el hogar" };
 
-export default async function SolicitudRestauracionPage({ params }: PageProps<"/restauracion/solicitud/[id]">) {
+export default async function SolicitudRestauracionPage({ params }: PageProps<"/hogar/solicitud/[id]">) {
   if (!hasSupabaseEnv()) return <SetupNotice />;
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

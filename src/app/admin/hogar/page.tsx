@@ -11,7 +11,7 @@ import { Icon } from "@/components/Icon";
 import { setRestorationStatus } from "./actions";
 import { RestauracionTabs } from "./Tabs";
 
-export const metadata: Metadata = { title: "Agenda de restauración" };
+export const metadata: Metadata = { title: "Agenda de servicios para el hogar" };
 
 export type RestorationRow = {
   id: string;
@@ -36,7 +36,7 @@ export type RestorationRow = {
   source: string;
 };
 
-export default async function AdminRestauracionPage({ searchParams }: PageProps<"/admin/restauracion">) {
+export default async function AdminRestauracionPage({ searchParams }: PageProps<"/admin/hogar">) {
   if (!hasSupabaseEnv()) return <SetupNotice />;
   const { supabase, sections } = await requireSection("restauracion");
   const sp = await searchParams;
@@ -52,15 +52,15 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
 
   return (
     <div className="space-y-8">
-      <RestauracionTabs active="/admin/restauracion" />
+      <RestauracionTabs active="/admin/hogar" />
       {okMsg && <p className="rounded-2xl bg-accent/12 p-4 text-sm font-bold text-accent">{okMsg}</p>}
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-2xl font-black">Agenda de restauración</h1>
+        <h1 className="text-2xl font-black">Servicios para el hogar</h1>
         <div className="flex flex-wrap items-center gap-4">
-          <a href={showPast ? "/admin/restauracion" : "/admin/restauracion?ver=todas"} className="text-sm font-bold text-brand">
+          <a href={showPast ? "/admin/hogar" : "/admin/hogar?ver=todas"} className="text-sm font-bold text-brand">
             {showPast ? "Ver solo próximos" : "Ver también pasados"}
           </a>
-          <Link href="/admin/restauracion/nueva" className="rounded-full bg-brand px-4 py-2 text-sm font-extrabold text-white hover:bg-brand-dark">
+          <Link href="/admin/hogar/nueva" className="rounded-full bg-brand px-4 py-2 text-sm font-extrabold text-white hover:bg-brand-dark">
             + Nuevo trabajo
           </Link>
         </div>
@@ -132,7 +132,7 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
                   <p className="text-xs text-muted">
                     {st?.label} · #{r.id.slice(0, 8)}{r.source === "admin" ? " · creado en el admin" : ""}
                   </p>
-                  <Link href={`/admin/restauracion/${r.id}`} className="rounded-full border border-border px-3 py-1 text-sm font-bold hover:bg-surface">
+                  <Link href={`/admin/hogar/${r.id}`} className="rounded-full border border-border px-3 py-1 text-sm font-bold hover:bg-surface">
                     Editar
                   </Link>
                 </div>
@@ -144,8 +144,8 @@ export default async function AdminRestauracionPage({ searchParams }: PageProps<
 
       <p className="text-xs text-muted">
         Los días sin atención (feriados, vacaciones) son los mismos de la agenda de mudanzas. Precios en{" "}
-        <Link href="/admin/restauracion/servicios" className="font-bold underline underline-offset-4">Servicios y precios</Link>; bloques, cupos y WhatsApp en{" "}
-        <Link href="/admin/restauracion/ajustes" className="font-bold underline underline-offset-4">Horarios y recargos</Link>.
+        <Link href="/admin/hogar/servicios" className="font-bold underline underline-offset-4">Servicios y precios</Link>; bloques, cupos y WhatsApp en{" "}
+        <Link href="/admin/hogar/ajustes" className="font-bold underline underline-offset-4">Horarios y recargos</Link>.
       </p>
     </div>
   );

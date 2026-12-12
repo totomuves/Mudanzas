@@ -10,7 +10,7 @@ import { RestauracionTabs } from "../Tabs";
 import { ServiceForm } from "./ServiceForm";
 import { ServiceItem } from "./ServiceItem";
 
-export const metadata: Metadata = { title: "Servicios y precios de restauración" };
+export const metadata: Metadata = { title: "Servicios y precios para el hogar" };
 
 export default async function RestauracionServiciosPage() {
   if (!hasSupabaseEnv()) return <SetupNotice />;
@@ -23,13 +23,13 @@ export default async function RestauracionServiciosPage() {
 
   return (
     <div className="space-y-6">
-      <RestauracionTabs active="/admin/restauracion/servicios" />
+      <RestauracionTabs active="/admin/hogar/servicios" />
       <div className="space-y-1">
         <h1 className="text-2xl font-black">Servicios y precios</h1>
         <p className="text-muted">
           Son las tarjetas de precios de la página y las opciones del cotizador, separadas por tipo de servicio. Para que un trabajo deje de
           aparecer, desmarca “Visible” (no se borra, así los trabajos antiguos siguen mostrándolo). Los tipos se crean y ocultan en{" "}
-          <Link href="/admin/restauracion/tipos" className="font-bold underline underline-offset-4">Tipos de servicio</Link>.
+          <Link href="/admin/hogar/tipos" className="font-bold underline underline-offset-4">Tipos de servicio</Link>.
         </p>
       </div>
       {error && (

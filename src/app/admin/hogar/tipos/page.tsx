@@ -20,7 +20,7 @@ export default async function TiposServicioPage() {
 
   return (
     <div className="space-y-6">
-      <RestauracionTabs active="/admin/restauracion/tipos" />
+      <RestauracionTabs active="/admin/hogar/tipos" />
       <div className="space-y-1">
         <h1 className="text-2xl font-black">Tipos de servicio</h1>
         <p className="text-muted">

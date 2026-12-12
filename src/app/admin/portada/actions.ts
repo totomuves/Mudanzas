@@ -54,7 +54,7 @@ function refresh() {
   revalidatePath("/");
   revalidatePath("/mudanzas");
   revalidatePath("/mudanzas/conocenos");
-  revalidatePath("/restauracion");
+  revalidatePath("/hogar");
   revalidatePath("/admin/portada");
   revalidatePath("/admin/paginas");
 }

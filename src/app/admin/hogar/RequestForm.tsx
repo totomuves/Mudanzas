@@ -219,7 +219,7 @@ export function RequestForm({
         <button disabled={pending} className="rounded-full bg-brand px-6 py-3 font-extrabold text-white disabled:opacity-60">
           {pending ? "Guardando…" : v.id ? "Guardar cambios" : "Crear trabajo"}
         </button>
-        <Link href="/admin/restauracion" className="rounded-full px-4 py-3 font-bold text-muted hover:text-foreground">Cancelar</Link>
+        <Link href="/admin/hogar" className="rounded-full px-4 py-3 font-bold text-muted hover:text-foreground">Cancelar</Link>
         {state.error && <p className="text-sm font-bold text-pass">{state.error}</p>}
       </div>
     </form>

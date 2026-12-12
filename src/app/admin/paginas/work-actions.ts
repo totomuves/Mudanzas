@@ -38,7 +38,7 @@ function workPath(url: string | null) {
 function refresh() {
   revalidatePath("/mudanzas");
   revalidatePath("/mudanzas/conocenos");
-  revalidatePath("/restauracion");
+  revalidatePath("/hogar");
   revalidatePath("/admin/paginas");
 }
 

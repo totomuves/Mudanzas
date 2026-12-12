@@ -11,12 +11,12 @@ import { PageBanners } from "@/components/PageBanners";
 import { PhotoGallery } from "@/components/PhotoGallery";
 
 export const metadata: Metadata = {
-  title: "Restauración y pintura",
-  description: "Pintamos tu casa y restauramos tus muebles. Cotiza en línea, elige tu hora y nosotros hacemos el resto.",
+  title: "Servicios para el hogar",
+  description: "Pintura, restauración de muebles e instalaciones en tu casa. Cotiza en línea, elige tu hora y nosotros hacemos el resto.",
 };
 
 const STEPS: { icon: IconName; title: string; text: string }[] = [
-  { icon: "calculator", title: "Cotiza en línea", text: "Elige pintura, restauración o ambas y ves el precio al instante." },
+  { icon: "calculator", title: "Cotiza en línea", text: "Elige uno o varios servicios y ves el precio al instante." },
   { icon: "calendar", title: "Reserva tu hora", text: "Escoge el día y bloque en que empezamos el trabajo." },
   { icon: "phone", title: "Te confirmamos", text: "Te escribimos por WhatsApp para ver fotos, colores y detalles." },
   { icon: "brush", title: "Manos a la obra", text: "Llegamos con herramientas y protegemos todo antes de empezar." },
@@ -26,7 +26,8 @@ const FAQ = [
   { q: "¿El precio es final?", a: "Es una estimación según lo que nos cuentas. Si al ver el trabajo encontramos algo distinto (muros dañados, madera con termitas), te avisamos antes de empezar." },
   { q: "¿Quién pone la pintura y los materiales?", a: "Tú eliges: puedes comprarlos tú o pedirnos que los llevemos nosotros. Si los ponemos nosotros, se suma al precio y lo ves en el cotizador." },
   { q: "¿Restauran en mi casa o se llevan los muebles?", a: "Depende del trabajo. Lo pequeño lo hacemos en tu casa; si hace falta taller, retiramos y devolvemos el mueble." },
-  { q: "¿Puedo pedir pintura y restauración juntas?", a: "Sí. Marca las dos en el cotizador y lo hacemos en la misma visita." },
+  { q: "¿Puedo pedir varios servicios juntos?", a: "Sí. Marca todos los que necesites en el cotizador (por ejemplo pintura e instalación de TV) y lo coordinamos en la misma visita." },
+  { q: "¿Llevan las herramientas para instalar?", a: "Sí, llevamos taladro, anclajes y lo necesario. Los soportes de TV o repuestos especiales se cotizan aparte si no los tienes." },
 ];
 
 export default async function RestauracionPage() {
@@ -42,17 +43,17 @@ export default async function RestauracionPage() {
     <div className="space-y-14">
       <section className="relative overflow-hidden rounded-card bg-foreground px-6 py-10 text-background md:px-12 md:py-16">
         <div className="max-w-xl space-y-4">
-          <p className="text-sm font-bold uppercase tracking-widest opacity-70">Restauración {brand.name}</p>
-          <h1 className="text-4xl font-black leading-tight md:text-5xl">Muros como nuevos y muebles con otra vida.</h1>
-          <p className="text-lg opacity-85">Pintura, restauración o las dos. Cotiza en un minuto y elige cuándo empezamos.</p>
+          <p className="text-sm font-bold uppercase tracking-widest opacity-70">Servicios para el hogar {brand.name}</p>
+          <h1 className="text-4xl font-black leading-tight md:text-5xl">Tu casa lista: pintada, restaurada e instalada.</h1>
+          <p className="text-lg opacity-85">Pintura, restauración de muebles e instalaciones. Elige uno o varios, cotiza en un minuto y elige cuándo vamos.</p>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/restauracion/cotizar" className="inline-block rounded-full bg-brand px-6 py-3 font-extrabold text-white transition hover:bg-brand-dark">
+            <Link href="/hogar/cotizar" className="inline-block rounded-full bg-brand px-6 py-3 font-extrabold text-white transition hover:bg-brand-dark">
               Cotizar y reservar
             </Link>
           </div>
         </div>
         <div className="pointer-events-none absolute -bottom-6 right-6 hidden opacity-90 md:block" aria-hidden>
-          <Icon name="paintRoller" className="h-56 w-56" strokeWidth={0.9} />
+          <Icon name="home" className="h-56 w-56" strokeWidth={0.9} />
         </div>
       </section>
 
@@ -62,7 +63,7 @@ export default async function RestauracionPage() {
         {categories.map((c) => (
           <Link
             key={c.slug}
-            href={`/restauracion/cotizar?tipo=${c.slug}`}
+            href={`/hogar/cotizar?tipo=${c.slug}`}
             className="group flex items-center gap-4 rounded-card bg-surface p-5 md:p-8"
           >
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-background">
@@ -119,7 +120,7 @@ export default async function RestauracionPage() {
                       <Icon name="clock" className="mt-0.5 h-4 w-4" strokeWidth={2} />{Number(s.est_days) < 1 ? "Menos de un día" : `~${Number(s.est_days).toLocaleString("es-CL")} ${Number(s.est_days) === 1 ? "día" : "días"}`}
                     </li>
                   </ul>
-                  <Link href={`/restauracion/cotizar?trabajo=${s.slug}`} className="mt-4 rounded-full border-2 border-foreground py-2 text-center font-extrabold hover:bg-foreground hover:text-background">
+                  <Link href={`/hogar/cotizar?trabajo=${s.slug}`} className="mt-4 rounded-full border-2 border-foreground py-2 text-center font-extrabold hover:bg-foreground hover:text-background">
                     Cotizar este
                   </Link>
                 </div>
@@ -159,13 +160,13 @@ export default async function RestauracionPage() {
 
       <PageBanners banners={banners} placement="abajo" />
 
-      <Link href="/restauracion/cotizar?mudanza=si" className="group flex items-center gap-4 rounded-card bg-brand-soft p-5 md:p-8">
+      <Link href="/hogar/cotizar?mudanza=si" className="group flex items-center gap-4 rounded-card bg-brand-soft p-5 md:p-8">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-background">
           <Icon name="truck" className="h-7 w-7" />
         </span>
         <span className="flex-1">
           <span className="block text-lg font-black">¿Te cambias de casa?</span>
-          <span className="block text-sm text-muted">Pide restauración y mudanza juntas: pintamos o restauramos y también te llevamos.</span>
+          <span className="block text-sm text-muted">Pide estos servicios y la mudanza juntos: dejamos lista tu casa nueva y también te llevamos.</span>
         </span>
         <Icon name="arrow" className="h-6 w-6 transition group-hover:translate-x-1" />
       </Link>

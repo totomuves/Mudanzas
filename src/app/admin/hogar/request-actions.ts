@@ -75,7 +75,7 @@ export async function saveAdminRestoration(_prev: AdminRequestState, f: FormData
     }
   }
 
-  revalidatePath("/admin/restauracion");
-  revalidatePath("/restauracion/cotizar");
-  redirect(`/admin/restauracion?ok=${id ? "editado" : "creado"}`);
+  revalidatePath("/admin/hogar");
+  revalidatePath("/hogar/cotizar");
+  redirect(`/admin/hogar?ok=${id ? "editado" : "creado"}`);
 }

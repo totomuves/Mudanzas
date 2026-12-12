@@ -6,18 +6,18 @@ import { formatDay } from "@/lib/moving";
 import { SetupNotice } from "@/components/SetupNotice";
 import { RestorationWizard, type LinkedMove, type Slot } from "./RestorationWizard";
 
-export const metadata: Metadata = { title: "Cotizar restauración y pintura" };
+export const metadata: Metadata = { title: "Cotizar servicios para el hogar" };
 
 function isoDay(d: Date) {
   return d.toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
 }
 
-export default async function CotizarRestauracionPage({ searchParams }: PageProps<"/restauracion/cotizar">) {
+export default async function CotizarRestauracionPage({ searchParams }: PageProps<"/hogar/cotizar">) {
   if (!hasSupabaseEnv()) return <SetupNotice />;
   const sp = await searchParams;
   const { services, settings, categories } = await getRestorationData();
   if (!settings || services.length === 0) {
-    return <p className="text-center text-muted">Aún no hay trabajos de restauración configurados.</p>;
+    return <p className="text-center text-muted">Aún no hay servicios para el hogar configurados.</p>;
   }
 
   const { supabase, user } = await getUser();

@@ -11,9 +11,9 @@ import { Icon } from "@/components/Icon";
 import { RestauracionTabs } from "../Tabs";
 import { RequestForm, type RequestValues } from "../RequestForm";
 
-export const metadata: Metadata = { title: "Editar trabajo de restauración" };
+export const metadata: Metadata = { title: "Editar trabajo para el hogar" };
 
-export default async function EditarRestauracionPage({ params }: PageProps<"/admin/restauracion/[id]">) {
+export default async function EditarRestauracionPage({ params }: PageProps<"/admin/hogar/[id]">) {
   if (!hasSupabaseEnv()) return <SetupNotice />;
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -33,7 +33,7 @@ export default async function EditarRestauracionPage({ params }: PageProps<"/adm
 
   return (
     <div className="space-y-6">
-      <RestauracionTabs active="/admin/restauracion" />
+      <RestauracionTabs active="/admin/hogar" />
       <div className="space-y-1">
         <h1 className="text-2xl font-black">Editar trabajo</h1>
         <p className="text-sm text-muted">

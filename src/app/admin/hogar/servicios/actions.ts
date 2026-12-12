@@ -10,8 +10,8 @@ export type ServiceState = { ok?: string; error?: string };
 const UNITS = ["m2", "unidad", "ambiente", "hora", "trabajo"];
 
 function refresh() {
-  revalidatePath("/admin/restauracion/servicios");
-  revalidatePath("/restauracion", "layout");
+  revalidatePath("/admin/hogar/servicios");
+  revalidatePath("/hogar", "layout");
 }
 
 /** "Pintura de cielos" → "pintura-de-cielos" */

@@ -9,8 +9,8 @@ export type CategoryState = { ok?: string; error?: string };
 const FALTA = "Falta correr la migración 20261211120000_tipos_servicio_hogar.sql en Supabase.";
 
 function refresh() {
-  revalidatePath("/admin/restauracion", "layout");
-  revalidatePath("/restauracion", "layout");
+  revalidatePath("/admin/hogar", "layout");
+  revalidatePath("/hogar", "layout");
 }
 
 function slugify(s: string) {

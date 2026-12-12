@@ -7,7 +7,7 @@ import type { RestorationService, RestorationSettings } from "@/lib/restoration"
 import { RestauracionTabs } from "../Tabs";
 import { RequestForm } from "../RequestForm";
 
-export const metadata: Metadata = { title: "Nuevo trabajo de restauración" };
+export const metadata: Metadata = { title: "Nuevo trabajo para el hogar" };
 
 export default async function NuevaRestauracionPage() {
   if (!hasSupabaseEnv()) return <SetupNotice />;
@@ -21,7 +21,7 @@ export default async function NuevaRestauracionPage() {
 
   return (
     <div className="space-y-6">
-      <RestauracionTabs active="/admin/restauracion/nueva" />
+      <RestauracionTabs active="/admin/hogar/nueva" />
       <div className="space-y-1">
         <h1 className="text-2xl font-black">Nuevo trabajo</h1>
         <p className="text-muted">Para trabajos que llegan por teléfono, WhatsApp o en persona. Queda en la agenda igual que los de la web.</p>

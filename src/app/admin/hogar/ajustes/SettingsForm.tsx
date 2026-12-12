@@ -82,7 +82,7 @@ export function SettingsForm({ settings }: { settings: RestorationSettings }) {
           </ul>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Trabajos por bloque" hint="Cuántos equipos de pintura o restauración tienes. Con uno solo, pon 1.">
+          <Field label="Trabajos por bloque" hint="Cuántos equipos de trabajo tienes. Con uno solo, pon 1.">
             <input name="crews_per_slot" type="number" min={1} max={50} defaultValue={settings.crews_per_slot} required className={input} />
           </Field>
           <Field label="Anticipación mínima (horas)" hint="Ej.: 24 = no se puede reservar para dentro de menos de un día.">
