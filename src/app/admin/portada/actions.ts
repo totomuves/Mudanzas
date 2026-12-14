@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminAccess, requireSection } from "@/lib/admin";
-import type { BannerImageLayout, BannerPage, BannerPlacement, BannerStyle } from "@/lib/types";
+import { isHogarPage, type BannerImageLayout, type BannerPage, type BannerPlacement, type BannerStyle } from "@/lib/types";
 
 const FALTA_MIGRACION =
   "Falta correr en Supabase la migración 20261116140000_banners_paginas.sql (banners en páginas, color plano y botón opcional).";
@@ -10,12 +10,16 @@ const FALTA_MIGRACION =
 const sinMigracion = (code?: string) => code === "23514" || code === "23502" || code === "42703" || code === "PGRST204";
 
 const faltaMigracion = (page: BannerPage) =>
-  page === "restauracion" ? "Falta correr en Supabase la migración 20261211100000_restauracion.sql." : FALTA_MIGRACION;
+  page === "hogar_conocenos"
+    ? "Falta correr en Supabase la migración 20261214100000_hogar_conocenos.sql."
+    : page === "restauracion"
+      ? "Falta correr en Supabase la migración 20261211100000_restauracion.sql."
+      : FALTA_MIGRACION;
 
 export type BannerState = { ok?: string; error?: string };
 
 const STYLES: BannerStyle[] = ["aurora", "laguna", "pastel", "plano", "suave", "marca", "oscuro"];
-const PAGES: BannerPage[] = ["portada", "mudanzas", "conocenos", "restauracion"];
+const PAGES: BannerPage[] = ["portada", "mudanzas", "conocenos", "restauracion", "hogar_conocenos"];
 const STORAGE_PREFIX = "/storage/v1/object/public/products/";
 
 function text(formData: FormData, name: string, max: number) {
@@ -35,10 +39,10 @@ async function requireBanners(page: BannerPage) {
   const access = await getAdminAccess();
   if (access.user && !access.user.is_anonymous) {
     if (access.sections.includes("portada")) return access;
-    if (page === "restauracion" && access.sections.includes("restauracion")) return access;
-    if (page !== "portada" && page !== "restauracion" && access.sections.includes("mudanzas")) return access;
+    if (isHogarPage(page) && access.sections.includes("restauracion")) return access;
+    if (page !== "portada" && !isHogarPage(page) && access.sections.includes("mudanzas")) return access;
   }
-  return requireSection(page === "portada" ? "portada" : page === "restauracion" ? "restauracion" : "mudanzas");
+  return requireSection(page === "portada" ? "portada" : isHogarPage(page) ? "restauracion" : "mudanzas");
 }
 
 /** Ruta dentro del bucket a partir de la URL pública (solo fotos de banners). */
@@ -55,6 +59,7 @@ function refresh() {
   revalidatePath("/mudanzas");
   revalidatePath("/mudanzas/conocenos");
   revalidatePath("/hogar");
+  revalidatePath("/hogar/conocenos");
   revalidatePath("/admin/portada");
   revalidatePath("/admin/paginas");
 }

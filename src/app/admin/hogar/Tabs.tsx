@@ -8,6 +8,7 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin/hogar/tipos", label: "Tipos de servicio", icon: "grid" },
   { href: "/admin/hogar/ajustes", label: "Horarios y recargos", icon: "clock" },
   { href: "/admin/paginas?pagina=restauracion", label: "Banners y fotos", icon: "image" },
+  { href: "/admin/paginas?pagina=hogar_conocenos", label: "Conócenos", icon: "users" },
 ];
 
 /** Pestañas de la sección de restauración del admin. */

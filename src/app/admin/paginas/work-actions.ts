@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSection } from "@/lib/admin";
+import { isHogarPage, type PhotoPage } from "@/lib/types";
 
 export type WorkState = { ok?: string; error?: string };
 
@@ -9,17 +10,17 @@ const STORAGE_PREFIX = "/storage/v1/object/public/products/";
 const FALTA_TABLA = "Falta crear la tabla: corre la migración 20261116130000_trabajos_mudanzas.sql en Supabase.";
 const FALTA_PAGINA = "Para poner fotos en la página Mudanzas falta correr la migración 20261116140000_banners_paginas.sql en Supabase.";
 
-type WorkPage = "conocenos" | "mudanzas" | "restauracion";
+const WORK_PAGES: PhotoPage[] = ["conocenos", "mudanzas", "restauracion", "hogar_conocenos", "hogar_equipo"];
 
-/** Página de la galería: conocenos (por defecto), mudanzas o restauracion */
-function pageOf(formData: FormData): WorkPage {
-  const p = formData.get("page");
-  return p === "mudanzas" || p === "restauracion" ? p : "conocenos";
+/** Página de la galería (conocenos por defecto) */
+function pageOf(formData: FormData): PhotoPage {
+  const p = String(formData.get("page") ?? "") as PhotoPage;
+  return WORK_PAGES.includes(p) ? p : "conocenos";
 }
 
-/** Las fotos de Restauración las maneja esa sección; las demás, Mudanzas. */
+/** Las fotos de las páginas del hogar las maneja esa sección; las demás, Mudanzas. */
 function requireWorks(formData: FormData) {
-  return requireSection(pageOf(formData) === "restauracion" ? "restauracion" : "mudanzas");
+  return requireSection(isHogarPage(pageOf(formData)) ? "restauracion" : "mudanzas");
 }
 
 function text(formData: FormData, name: string, max: number) {
@@ -39,6 +40,7 @@ function refresh() {
   revalidatePath("/mudanzas");
   revalidatePath("/mudanzas/conocenos");
   revalidatePath("/hogar");
+  revalidatePath("/hogar/conocenos");
   revalidatePath("/admin/paginas");
 }
 
@@ -63,6 +65,7 @@ export async function addWork(_prev: WorkState, formData: FormData): Promise<Wor
   });
   if (error) {
     if (error.code === "42P01" || error.code === "PGRST205") return { error: FALTA_TABLA };
+    if (error.code === "23514" && page.startsWith("hogar_")) return { error: "Falta correr la migración 20261214100000_hogar_conocenos.sql en Supabase." };
     if (error.code === "42703" || error.code === "PGRST204") return { error: FALTA_PAGINA };
     return { error: "No se pudo guardar. Intenta de nuevo." };
   }

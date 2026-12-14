@@ -163,7 +163,11 @@ export type MarketplaceSettings = {
 export type BannerStyle = "aurora" | "laguna" | "pastel" | "plano" | "suave" | "marca" | "oscuro";
 
 /** Páginas donde puede ir un banner */
-export type BannerPage = "portada" | "mudanzas" | "conocenos" | "restauracion";
+export type BannerPage = "portada" | "mudanzas" | "conocenos" | "restauracion" | "hogar_conocenos";
+/** Páginas con galería de fotos (tabla moving_works) */
+export type PhotoPage = "mudanzas" | "conocenos" | "restauracion" | "hogar_conocenos" | "hogar_equipo";
+/** Páginas que maneja la sección Hogar (restauracion) del admin */
+export const isHogarPage = (p: string) => p === "restauracion" || p.startsWith("hogar_");
 
 /** Lugar del banner dentro de las páginas Mudanzas y Conócenos */
 export type BannerPlacement = "arriba" | "abajo";

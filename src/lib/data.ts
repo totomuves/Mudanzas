@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_CATEGORIES, type CategoryRow, type RestorationService, type RestorationSettings } from "./restoration";
-import type { BannerPage, Category, HomeBanner, Product, ShippingRate } from "./types";
+import type { BannerPage, PhotoPage, Category, HomeBanner, Product, ShippingRate } from "./types";
 import type { MovingSettings, ServiceType } from "./moving";
 import { COMUNAS } from "./comunas";
 import { readPricing, type PricingMode } from "./shipping-pricing";
@@ -128,7 +128,7 @@ export async function getAllRestorationCategories(): Promise<{ categories: Categ
 }
 
 /** Fotos visibles de la galería de una página (vacío si aún no se corre la migración). */
-export async function getPagePhotos(page: "mudanzas" | "conocenos" | "restauracion") {
+export async function getPagePhotos(page: PhotoPage) {
   const supabase = await createClient();
   const query = () =>
     supabase.from("moving_works").select("id, image_url, title, caption").eq("active", true).order("sort_order").order("created_at");

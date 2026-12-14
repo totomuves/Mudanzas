@@ -5,7 +5,7 @@ import { hasSupabaseEnv } from "@/lib/env";
 import { getAdminAccess, requireSection } from "@/lib/admin";
 import { SetupNotice } from "@/components/SetupNotice";
 import { Icon } from "@/components/Icon";
-import type { HomeBanner } from "@/lib/types";
+import { isHogarPage, type BannerPage, type HomeBanner } from "@/lib/types";
 import { BannerForm } from "../portada/BannerForm";
 import { BannerItem } from "../portada/BannerItem";
 import { WorkForm } from "./WorkForm";
@@ -17,6 +17,8 @@ const PAGES = {
   mudanzas: { label: "Mudanzas", href: "/mudanzas", photosTitle: "Fotos de la página" },
   conocenos: { label: "Conócenos", href: "/mudanzas/conocenos", photosTitle: "Trabajos realizados" },
   restauracion: { label: "Hogar", href: "/hogar", photosTitle: "Trabajos realizados" },
+  hogar_conocenos: { label: "Conócenos hogar", href: "/hogar/conocenos", photosTitle: "Trabajos realizados" },
+  hogar_equipo: { label: "Equipo hogar", href: "/hogar/conocenos#equipo", photosTitle: "Equipo" },
 } as const;
 type EditablePage = keyof typeof PAGES;
 
@@ -31,16 +33,20 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
     : await requireSection("mudanzas");
   // Páginas que puede editar: Portada todas; Mudanzas sus dos páginas; Restauración la suya
   const allowed = (Object.keys(PAGES) as EditablePage[]).filter((p) =>
-    sections.includes("portada") || (p === "restauracion" ? sections.includes("restauracion") : sections.includes("mudanzas")),
+    sections.includes("portada") || (isHogarPage(p) ? sections.includes("restauracion") : sections.includes("mudanzas")),
   );
 
   const sp = await searchParams;
   const wanted = (typeof sp.pagina === "string" ? sp.pagina : "conocenos") as EditablePage;
   const page: EditablePage = allowed.includes(wanted) ? wanted : allowed[0];
-  const canPhotos = sections.includes(page === "restauracion" ? "restauracion" : "mudanzas");
+  const canPhotos = sections.includes(isHogarPage(page) ? "restauracion" : "mudanzas");
+  // "Equipo hogar" solo tiene fotos (sin banners)
+  const hasBanners = page !== "hogar_equipo";
   const info = PAGES[page];
 
-  const bannersRes = await supabase.from("home_banners").select("*").eq("page", page).order("sort_order").order("created_at");
+  const bannersRes = hasBanners
+    ? await supabase.from("home_banners").select("*").eq("page", page).order("sort_order").order("created_at")
+    : { data: [], error: null };
   const banners = (bannersRes.data ?? []) as HomeBanner[];
   const missingMigration = Boolean(bannersRes.error);
 
@@ -87,12 +93,13 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
         </nav>
       </div>
 
-      {missingMigration && (
+      {hasBanners && missingMigration && (
         <p className="rounded-2xl bg-brand-soft p-4 text-sm font-bold">
           Falta un paso en Supabase: abre SQL Editor y corre el archivo 20261116140000_banners_paginas.sql. Después de eso ya puedes crear banners aquí.
         </p>
       )}
 
+      {hasBanners && (
       <section className="space-y-4">
         <div>
           <h2 className="text-xl font-black">Banners en {info.label}</h2>
@@ -103,7 +110,7 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
         {banners.length > 0 ? (
           <ul className="space-y-4">
             {banners.map((b, i) => (
-              <BannerItem key={b.id} banner={b} page={page} first={i === 0} last={i === banners.length - 1} />
+              <BannerItem key={b.id} banner={b} page={page as BannerPage} first={i === 0} last={i === banners.length - 1} />
             ))}
           </ul>
         ) : (
@@ -116,18 +123,22 @@ export default async function PaginasAdminPage({ searchParams }: PageProps<"/adm
         {!missingMigration && (
           <div className="space-y-4 rounded-2xl border border-border bg-card p-4 md:p-6">
             <h3 className="text-lg font-black">Nuevo banner</h3>
-            <BannerForm key={`${page}-${banners.length}`} page={page} />
+            <BannerForm key={`${page}-${banners.length}`} page={page as BannerPage} />
           </div>
         )}
       </section>
+      )}
 
       {canPhotos && (
         <section id="fotos" className="scroll-mt-24 space-y-4">
           <div>
             <h2 className="text-xl font-black">{info.photosTitle}</h2>
             <p className="text-sm text-muted">
-              {page === "restauracion" ? "Fotos reales: el antes y después de muebles, muros y pisos." : "Fotos reales: el camión cargado, muebles protegidos, el equipo trabajando."} Salen como galería en la página {info.label}; la
-              primera sale más grande. Mientras no haya fotos visibles, la galería no aparece.
+              {page === "hogar_equipo"
+                ? "Una foto por persona, con su nombre y cargo. Salen en la sección Equipo de la página Conócenos hogar."
+                : isHogarPage(page)
+                  ? "Fotos reales: el antes y después de muebles, muros y pisos, o instalaciones terminadas."
+                  : "Fotos reales: el camión cargado, muebles protegidos, el equipo trabajando."}{page !== "hogar_equipo" && <> Salen como galería en la página {info.label}; la primera sale más grande. Mientras no haya fotos visibles, la galería no aparece.</>}
             </p>
           </div>
 

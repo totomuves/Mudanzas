@@ -25,6 +25,7 @@ const COLUMNS = [
       { href: "/hogar", label: "Servicios para el hogar" },
       { href: "/contacto", label: "Contacto" },
       { href: "/mudanzas/conocenos", label: "Conócenos" },
+      { href: "/hogar/conocenos", label: "Conócenos hogar" },
     ],
   },
   {
