@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { hasSupabaseEnv } from "@/lib/env";
-import { getAllRestorationCategories, getMovingData } from "@/lib/data";
+import { getAllRestorationCategories, getMovingData, getRestorationData } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { SetupNotice } from "@/components/SetupNotice";
 import { GoogleReviews } from "@/components/GoogleReviews";
@@ -26,9 +26,10 @@ export default async function CotizarPage({ searchParams }: PageProps<"/mudanzas
   const supabase = await createClient();
   const today = new Date();
   const until = new Date(today.getTime() + settings.booking_days_ahead * 86400_000);
-  const [{ data }, reviews] = await Promise.all([
+  const [{ data }, reviews, home] = await Promise.all([
     supabase.rpc("get_availability", { p_from: isoDay(today), p_to: isoDay(until) }),
     getReviews(),
+    getRestorationData(),
   ]);
 
   // ?restauracion=<id>: viene de pedir restauración; la mudanza queda unida a esa solicitud
@@ -56,6 +57,8 @@ export default async function CotizarPage({ searchParams }: PageProps<"/mudanzas
     <div className="space-y-4">
       <QuoteWizard
         linkedRestoration={linked}
+        // Tipos de "Servicios para el hogar" que se pueden sumar (solo los que tienen trabajos)
+        homeCategories={home.categories.filter((c) => home.services.some((x) => x.category === c.slug))}
         services={services}
         settings={settings}
         slots={(data ?? []) as Slot[]}

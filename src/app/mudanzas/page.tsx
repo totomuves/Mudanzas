@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@/brand";
 import { hasSupabaseEnv } from "@/lib/env";
-import { getMovingData, getPageBanners, getPagePhotos } from "@/lib/data";
+import { getMovingData, getPageBanners, getPagePhotos, getRestorationData } from "@/lib/data";
+import { iconOf, UNITS } from "@/lib/restoration";
 import { formatCLP } from "@/lib/format";
 import { DISTANCES } from "@/lib/moving";
 import { SetupNotice } from "@/components/SetupNotice";
@@ -25,6 +26,7 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
 const FAQ = [
   { q: "¿El precio es final?", a: "Es una estimación según lo que nos cuentas. Si al confirmar vemos algo distinto (más volumen, accesos difíciles), te avisamos antes de la mudanza." },
   { q: "¿Cómo pago?", a: "Al confirmar te indicamos cómo pagar el abono. El saldo se paga el día de la mudanza." },
+  { q: "¿También pintan, restauran o instalan?", a: "Sí. Puedes sumar pintura, restauración de muebles o instalaciones (TV, muebles, electrodomésticos) al cotizar tu mudanza, y lo coordinamos todo junto." },
   { q: "¿Qué pasa con lo que no quiero llevar?", a: "Si está en buen estado, podemos llevárnoslo y darle una segunda vida en nuestra tienda." },
   { q: "¿Puedo cambiar la fecha?", a: "Sí, avísanos con al menos 48 horas y la movemos según disponibilidad." },
 ];
@@ -32,11 +34,20 @@ const FAQ = [
 export default async function MudanzasPage() {
   if (!hasSupabaseEnv()) return <SetupNotice />;
   // Banners y fotos se editan en /admin/paginas (si no hay, no se muestra nada extra)
-  const [{ services, settings }, banners, photos] = await Promise.all([
+  const [{ services, settings }, banners, photos, home] = await Promise.all([
     getMovingData(),
     getPageBanners("mudanzas"),
     getPagePhotos("mudanzas"),
+    getRestorationData(),
   ]);
+  // Servicios para el hogar que se ofrecen junto con la mudanza (solo tipos con trabajos visibles)
+  const homeTypes = home.categories
+    .map((c) => {
+      const list = home.services.filter((x) => x.category === c.slug);
+      const cheapest = list.reduce<(typeof list)[number] | null>((m, x) => (!m || x.unit_price < m.unit_price ? x : m), null);
+      return { ...c, count: list.length, cheapest };
+    })
+    .filter((c) => c.count > 0);
 
   return (
     <div className="space-y-14">
@@ -118,6 +129,40 @@ export default async function MudanzasPage() {
           </div>
         )}
       </section>
+
+      {homeTypes.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-muted">Además de la mudanza</p>
+              <h2 className="text-2xl font-black">Deja lista tu casa nueva</h2>
+              <p className="text-muted">Pídelo junto con tu mudanza o por separado. Al cotizar la mudanza puedes sumarlo en el paso “Extras”.</p>
+            </div>
+            <Link href="/hogar" className="inline-flex items-center gap-1 text-sm font-extrabold underline underline-offset-4">
+              Ver todos los servicios <Icon name="arrow" className="h-4 w-4" strokeWidth={2.2} />
+            </Link>
+          </div>
+          <div className={`grid gap-4 ${homeTypes.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+            {homeTypes.map((c) => (
+              <Link key={c.slug} href={`/hogar/cotizar?tipo=${c.slug}`} className="group flex flex-col rounded-card border border-border bg-card p-5 hover:border-foreground">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface">
+                  <Icon name={iconOf(c.icon)} className="h-6 w-6" strokeWidth={1.6} />
+                </span>
+                <h3 className="mt-2 text-lg font-extrabold">{c.name}</h3>
+                <p className="flex-1 text-sm text-muted">{c.hint}</p>
+                {c.cheapest && (
+                  <p className="mt-3 text-sm text-muted">
+                    Desde <b className="text-foreground">{formatCLP(c.cheapest.unit_price)}</b> {UNITS[c.cheapest.unit].label}
+                  </p>
+                )}
+                <span className="mt-3 inline-flex items-center gap-1 font-extrabold">
+                  Cotizar <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-1" strokeWidth={2.2} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <PhotoGallery photos={photos} eyebrow="Fotos" title="Así trabajamos" />
 

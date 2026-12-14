@@ -39,7 +39,7 @@ export function RestorationWizard({
   categories,
   settings,
   slots,
-  initialCategory,
+  initialCategories = [],
   initialService,
   initialMoving,
   linked,
@@ -48,7 +48,7 @@ export function RestorationWizard({
   categories: CategoryRow[];
   settings: RestorationSettings;
   slots: Slot[];
-  initialCategory?: RestorationCategory;
+  initialCategories?: RestorationCategory[];
   initialService?: string;
   initialMoving?: boolean;
   linked: LinkedMove | null;
@@ -56,13 +56,14 @@ export function RestorationWizard({
   const [state, action, pending] = useActionState<RequestState, FormData>(createRestorationRequest, {});
   const available = categories.filter((c) => services.some((s) => s.category === c.slug));
   const [cats, setCats] = useState<RestorationCategory[]>(
-    initialCategory ? [initialCategory] : available.length === 1 ? [available[0].slug] : [],
+    initialCategories.length ? initialCategories : available.length === 1 ? [available[0].slug] : [],
   );
   const [qtys, setQtys] = useState<Record<string, number>>(() => {
     const s = services.find((x) => x.slug === initialService);
     return s ? { [s.slug]: clampQty(s, s.min_qty) } : {};
   });
-  const [step, setStep] = useState(initialService ? 1 : 0);
+  // Si ya viene con tipos elegidos (desde mudanzas o un link), parte en los trabajos
+  const [step, setStep] = useState(initialService || initialCategories.length ? 1 : 0);
   const [f, setF] = useState({
     wants_moving: Boolean(initialMoving),
     address: linked?.address ?? "",

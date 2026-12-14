@@ -97,9 +97,14 @@ export async function createBooking(_prev: BookingState, f: FormData): Promise<B
     if (linkError) console.error("[booking link restauracion]", linkError);
     redirect(`/mudanzas/reserva/${id}`);
   }
-  if (bool("wants_restoration")) {
+  // Pidió pintura, restauración u otro servicio para el hogar: sigue a ese cotizador con los tipos marcados
+  const homeTypes = str("home_types", 300)
+    .split(",")
+    .filter((t) => /^[a-z0-9-]{2,40}$/.test(t))
+    .slice(0, 10);
+  if (homeTypes.length > 0) {
     await createAdminClient().from("bookings").update({ wants_restoration: true }).eq("id", id);
-    redirect(`/hogar/cotizar?mudanza=${id}`);
+    redirect(`/hogar/cotizar?mudanza=${id}&tipos=${homeTypes.join(",")}`);
   }
 
   redirect(`/mudanzas/reserva/${id}`);

@@ -48,7 +48,9 @@ export default async function CotizarRestauracionPage({ searchParams }: PageProp
     }
   }
 
-  const tipo = categories.find((c) => c.slug === sp.tipo)?.slug;
+  // ?tipo=pintura o ?tipos=pintura,restauracion (desde el cotizador de mudanzas)
+  const wanted = [sp.tipo, sp.tipos].flatMap((v) => (typeof v === "string" ? v.split(",") : []));
+  const tipos = categories.filter((c) => wanted.includes(c.slug)).map((c) => c.slug);
   const trabajo = typeof sp.trabajo === "string" ? services.find((s) => s.slug === sp.trabajo) : undefined;
 
   return (
@@ -57,7 +59,7 @@ export default async function CotizarRestauracionPage({ searchParams }: PageProp
       categories={categories}
       settings={settings}
       slots={(data ?? []) as Slot[]}
-      initialCategory={trabajo?.category ?? tipo}
+      initialCategories={trabajo ? [trabajo.category] : tipos}
       initialService={trabajo?.slug}
       initialMoving={param === "si"}
       linked={linked}
