@@ -50,6 +50,9 @@ export default async function RestauracionPage() {
             <Link href="/hogar/cotizar" className="inline-block rounded-full bg-brand px-6 py-3 font-extrabold text-white transition hover:bg-brand-dark">
               Cotizar y reservar
             </Link>
+            <Link href="/hogar/conocenos" className="text-sm font-bold underline underline-offset-4 opacity-85 hover:opacity-100">
+              Conócenos
+            </Link>
           </div>
         </div>
         <div className="pointer-events-none absolute -bottom-6 right-6 hidden opacity-90 md:block" aria-hidden>
